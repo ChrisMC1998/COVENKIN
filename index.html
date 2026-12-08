@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>COVE & KIN - Single Page Layout</title>
+    <title>COVENKIN — Minimal. Timeless. Unisex.</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3132,7 +3132,7 @@
         #page-home .hero {
             position: relative;
             overflow: hidden;
-            background: none !important; /* Removes the old static image */
+            /* Page1.png stays underneath as a fallback until (or if) the video loads */
         }
 
         .hero-video {
@@ -3574,6 +3574,74 @@ navigate = function(targetPageId) {
 
 
     </style>
+    <style>
+        /* =========================================================
+           COVENKIN FRONT-END ENHANCEMENTS (styles)
+           ========================================================= */
+        /* One consistent wordmark on every page */
+        .logo, .foot-logo, .profile-header h2 {
+            font-family: 'Playfair Display', serif !important;
+            letter-spacing: 0.32em !important;
+            white-space: nowrap;
+        }
+        #page-home .hero h1 { letter-spacing: 0.06em; }
+
+        /* Toast notifications */
+        #ck-toast {
+            position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 20px);
+            background: #f5f5f5; color: #000; padding: 12px 22px; font-family: 'Inter', sans-serif;
+            font-size: 0.75rem; letter-spacing: 0.08em; z-index: 20000; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 90vw; text-align: center;
+        }
+        #ck-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* Clickable things that had no pointer cursor */
+        .thumb-box, .video-btn, .acc-header, .clear-all, .filter-group-title, .fa-sliders,
+        .product-toolbar > div:last-child, .sidebar .color-circle, .sidebar .size-box,
+        #page-intimate .toggle-btn, .ck-social, .foot-socials svg, .btn-primary { cursor: pointer; }
+        #page-intimate .toggle-btn { pointer-events: auto !important; touch-action: none; }
+
+        /* Filters */
+        .sidebar .color-circle.ck-selected { outline: 1px solid #fff; outline-offset: 3px; }
+        .product-card[data-ck-color-hidden] { display: none !important; }
+        .filter-group.ck-collapsed > :not(.filter-group-title),
+        .filter-section.ck-collapsed > :not(.filter-title) { display: none !important; }
+        .filter-group-title i, .filter-title span { transition: transform 0.3s ease; display: inline-block; }
+        .filter-group.ck-collapsed .filter-group-title i { transform: rotate(180deg); }
+        .ck-empty { grid-column: 1 / -1; text-align: center; color: #888; font-size: 0.8rem; letter-spacing: 0.1em; padding: 4rem 0; }
+
+        /* Missing product images: show a quiet placeholder instead of a broken icon */
+        img.ck-img-missing { opacity: 0; }
+        .ck-img-missing-box { background: #141414 !important; }
+
+        /* Product page */
+        .acc-list.ck-closed { display: none; }
+
+        /* Search results */
+        #ck-search-results { width: 100%; max-height: 50vh; overflow-y: auto; margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .ck-result { display: flex; align-items: center; gap: 1rem; padding: 0.6rem; border: 1px solid #1d1d1d; cursor: pointer; transition: background 0.2s; }
+        .ck-result:hover { background: #151515; }
+        .ck-result-img { width: 44px; height: 56px; background: #151515 center/cover no-repeat; flex-shrink: 0; }
+        .ck-result-title { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+        .ck-result-meta { font-size: 0.7rem; color: #888; margin-top: 3px; }
+        .ck-no-results { color: #888; font-size: 0.8rem; letter-spacing: 0.08em; padding: 1rem 0; }
+
+        /* Account view inside the profile modal */
+        #account-view { display: none; flex-direction: column; gap: 0.8rem; }
+        #account-view .profile-btn { margin-top: 0; }
+        .ck-link-btn { background: transparent; border: 1px solid #333; color: #fff; padding: 0.9rem; font-size: 0.75rem; letter-spacing: 0.1em; cursor: pointer; transition: 0.3s; }
+        .ck-link-btn:hover { border-color: #fff; }
+        input.ck-invalid { border-color: #ff4d4d !important; }
+
+        /* Generic modal (order confirmation, product video) */
+        .ck-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 15000; display: none; align-items: center; justify-content: center; padding: 2rem; }
+        .ck-modal.active { display: flex; }
+        .ck-modal-box { background: #0a0a0a; border: 1px solid #222; padding: 3rem; max-width: 480px; width: 100%; text-align: center; color: #fff; position: relative; }
+        .ck-modal-close { position: absolute; top: 1.2rem; right: 1.4rem; cursor: pointer; color: #888; font-size: 1.3rem; }
+        .ck-modal-close:hover { color: #fff; }
+        .ck-modal video { max-width: 90vw; max-height: 80vh; background: #000; }
+    </style>
 </head>
 <body>
 
@@ -3591,9 +3659,9 @@ navigate = function(targetPageId) {
         </div>
         <div class="search-suggestions">
             TRENDING: 
-            <span onclick="closeAllOverlays(); navigate('page-shop')">#Oversized</span>
-            <span onclick="closeAllOverlays(); navigate('page-shop')">#Essentials</span>
-            <span onclick="closeAllOverlays(); navigate('page-shop')">#Cargo</span>
+            <span onclick="ckSearchTag('Oversized')">#Oversized</span>
+            <span onclick="ckSearchTag('Essentials')">#Essentials</span>
+            <span onclick="ckSearchTag('Cargo')">#Cargo</span>
         </div>
     </div>
 
@@ -3602,13 +3670,13 @@ navigate = function(targetPageId) {
         
         <div id="login-view" style="display: flex; flex-direction: column;">
             <div class="profile-header">
-                <h2>COVE & KIN</h2>
+                <h2>COVENKIN</h2>
                 <p>Welcome back. Please sign in.</p>
             </div>
             <div class="profile-form">
                 <input type="tel" placeholder="WhatsApp Number">
                 <input type="password" placeholder="Password">
-                <button class="profile-btn" onclick="closeAllOverlays()">SIGN IN</button>
+                <button class="profile-btn" onclick="ckSignIn()">SIGN IN</button>
             </div>
             <div class="profile-footer">
                 Don't have an account? <a style="cursor:pointer;" onclick="toggleAuthView('signup')">Create one here</a>.
@@ -3616,47 +3684,25 @@ navigate = function(targetPageId) {
         </div>
 
 
-<div id="size-guide-modal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -45%); width: 90%; max-width: 500px; background-color: #0a0a0a; border: 1px solid #333; padding: 3rem; z-index: 10000; flex-direction: column; transition: all 0.4s ease; opacity: 0; color: #fff; box-shadow: 0 20px 50px rgba(0,0,0,0.8);">
-    <span style="position: absolute; top: 1.5rem; right: 1.5rem; cursor: pointer; color: #888; transition: 0.3s; font-size: 1.5rem;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'" onclick="document.getElementById('size-guide-modal').style.display='none'; document.getElementById('overlay-backdrop').classList.remove('active');">✕</span>
-    
-    <div style="text-align: center; margin-bottom: 2rem;">
-        <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 0.5rem; font-weight: 400; color: #fff; text-shadow: none;">SIZE GUIDE</h2>
-        <p style="font-size: 0.8rem; color: #888; letter-spacing: 0.05rem;">Measurements in inches. Fit varies by style.</p>
+        <div id="signup-view" style="display: none; flex-direction: column;">
+            <div class="profile-header">
+                <h2>COVENKIN</h2>
+                <p>Join the movement. Create an account.</p>
+            </div>
+            <div class="profile-form">
+                <input type="text" placeholder="First Name">
+                <input type="text" placeholder="Last Name">
+                <input type="email" placeholder="Email Address">
+                <input type="password" placeholder="Password">
+                <button class="profile-btn" onclick="ckSignUp()">CREATE ACCOUNT</button>
+            </div>
+            <div class="profile-footer">
+                Already have an account? <a style="cursor:pointer;" onclick="toggleAuthView('login')">Sign in here</a>.
+            </div>
+        </div>
     </div>
-    
-    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; font-family: 'Jost', sans-serif;">
-        <thead>
-            <tr style="border-bottom: 1px solid #333; color: #888; text-transform: uppercase; letter-spacing: 1px;">
-                <th style="padding: 1rem 0; font-weight: 500;">Size</th>
-                <th style="padding: 1rem 0; font-weight: 500;">Chest</th>
-                <th style="padding: 1rem 0; font-weight: 500;">Length</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr style="border-bottom: 1px solid #222;">
-                <td style="padding: 1rem 0; font-weight: 600; color:#fff;">S</td>
-                <td style="padding: 1rem 0; color: #ccc;">38" - 40"</td>
-                <td style="padding: 1rem 0; color: #ccc;">28"</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #222;">
-                <td style="padding: 1rem 0; font-weight: 600; color:#fff;">M</td>
-                <td style="padding: 1rem 0; color: #ccc;">40" - 42"</td>
-                <td style="padding: 1rem 0; color: #ccc;">29"</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #222;">
-                <td style="padding: 1rem 0; font-weight: 600; color:#fff;">L</td>
-                <td style="padding: 1rem 0; color: #ccc;">42" - 44"</td>
-                <td style="padding: 1rem 0; color: #ccc;">30"</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #222;">
-                <td style="padding: 1rem 0; font-weight: 600; color:#fff;">XL</td>
-                <td style="padding: 1rem 0; color: #ccc;">44" - 46"</td>
-                <td style="padding: 1rem 0; color: #ccc;">31"</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
 
+<!-- Size guide modal lives once, at body level, further down the page -->
 <script>
 
 // =========================================================
@@ -3722,24 +3768,6 @@ function toggleFAQ(clickedElement) {
     });
 
 </script>
-
-        <div id="signup-view" style="display: none; flex-direction: column;">
-            <div class="profile-header">
-                <h2>COVE & KIN</h2>
-                <p>Join the movement. Create an account.</p>
-            </div>
-            <div class="profile-form">
-                <input type="text" placeholder="First Name">
-                <input type="text" placeholder="Last Name">
-                <input type="email" placeholder="Email Address">
-                <input type="password" placeholder="Password">
-                <button class="profile-btn" onclick="closeAllOverlays()">CREATE ACCOUNT</button>
-            </div>
-            <div class="profile-footer">
-                Already have an account? <a style="cursor:pointer;" onclick="toggleAuthView('login')">Sign in here</a>.
-            </div>
-        </div>
-    </div>
 
 <div id="quickview-drawer">
         <div class="cart-header">
@@ -3830,7 +3858,7 @@ function toggleFAQ(clickedElement) {
     
     <div id="page-home" class="page-container active">
         <header>
-            <div class="logo">COVE & KIN</div>
+            <div class="logo">COVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')" class="active">HOME</a></li>
@@ -3853,7 +3881,11 @@ function toggleFAQ(clickedElement) {
 
         <main>
             <section class="hero">
-                <video autoplay loop muted playsinline class="hero-video">
+                <!-- Hero video: upload the file to the repo root as "hero.mp4" (H.264, under 25 MB for GitHub's web uploader).
+                     File names are case-sensitive on GitHub Pages. If the video can't load, the poster image shows instead. -->
+                <video autoplay loop muted playsinline preload="auto" poster="Page1.png" class="hero-video" id="hero-video">
+                    <source src="hero.mp4" type="video/mp4">
+                    <source src="HeroPage.mp4" type="video/mp4">
                     <source src="HeroPage.MP4" type="video/mp4">
                 </video>
                 
@@ -3861,7 +3893,7 @@ function toggleFAQ(clickedElement) {
 
                 <div class="hero-content">
                     <div class="hero-subhead">MINIMAL. TIMELESS. UNISEX.</div>
-                    <h1>COVE & KIN</h1>
+                    <h1>COVENKIN</h1>
                     <p>CLOTHING FOR THOSE<br>WHO MOVE DIFFERENT.</p>
                     <a onclick="navigate('page-categories')" class="btn">EXPLORE COLLECTION <i class="ph-light ph-arrow-right"></i></a>
                 </div>
@@ -3911,7 +3943,7 @@ function toggleFAQ(clickedElement) {
 
 <div id="page-categories" class="page-container">
         <header>
-            <div class="logo">COVE & KIN</div>
+            <div class="logo">COVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -4083,7 +4115,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-about" class="page-container">
         <header class="border-bottom">
-            <div class="logo serif-text">COVE & KIN</div>
+            <div class="logo serif-text">COVENKIN</div>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -4115,7 +4147,7 @@ function toggleFAQ(clickedElement) {
                 <span class="t-word">Mindset.</span>
             </h1>
                 <div class="line"></div>
-                <p>Cove & Kin is built for those who move with intention. We create minimal, timeless and unisex pieces that speak confidence without saying a word. No trends. No noise. Just elevated essentials.</p>
+                <p>Covenkin is built for those who move with intention. We create minimal, timeless and unisex pieces that speak confidence without saying a word. No trends. No noise. Just elevated essentials.</p>
             </div>
             <div class="hero-right"></div>
         </section>
@@ -4186,14 +4218,14 @@ function toggleFAQ(clickedElement) {
         </section>
 
         <div class="copyright-strip">
-            <div style="font-family: 'Playfair Display', serif; font-size: 1.2vh; color: #fff;">COVE & KIN</div>
-            <div>© 2024 Cove & Kin. All rights reserved.</div>
+            <div style="font-family: 'Playfair Display', serif; font-size: 1.2vh; color: #fff;">COVENKIN</div>
+            <div>© 2024 Covenkin. All rights reserved.</div>
         </div>
     </div>
 
     <div id="page-contact" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -4234,15 +4266,15 @@ function toggleFAQ(clickedElement) {
 
                         <div class="info-block">
                             <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                            <div class="info-text"><h4>EMAIL US</h4><p>hello@coveandkin.com</p></div>
+                            <div class="info-text"><h4>EMAIL US</h4><p><a href="mailto:covenkin@gmail.com" style="color: inherit; text-decoration: none;">covenkin@gmail.com</a></p></div>
                         </div>
                         <div class="info-block">
                             <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                            <div class="info-text"><h4>CALL US</h4><p>+91 98765 43210<br>Mon – Sat | 11AM – 7PM</p></div>
+                            <div class="info-text"><h4>CALL US</h4><p><a href="tel:+919876543210" style="color: inherit; text-decoration: none;">+91 98765 43210</a><br>Mon – Sat | 11AM – 7PM</p></div>
                         </div>
                         <div class="info-block">
                             <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <div class="info-text"><h4>VISIT US</h4><p>Cove & Kin Studio<br>2nd Floor, Whites Road,<br>Bandra West, Chennai – 600110</p></div>
+                            <div class="info-text"><h4>VISIT US</h4><p>Covenkin Studio<br>2nd Floor, Whites Road,<br>Bandra West, Chennai – 600110</p></div>
                         </div>
                         <div class="info-block" style="border:none;">
                             <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -4291,7 +4323,7 @@ function toggleFAQ(clickedElement) {
 
             <div class="image-col" style="width: 35%; background: url('Page18.png') center/cover no-repeat; position: relative; padding: 5vh 3vw;">
                 <div class="image-overlay-text">
-                    <h3 class="serif-text">COVE & KIN</h3>
+                    <h3 class="serif-text">COVENKIN</h3>
                     <p>ESTD. 2024</p>
                     <p>CHENNAI, INDIA</p>
                     <div class="line"></div>
@@ -4326,7 +4358,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-shop" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -4524,7 +4556,7 @@ function toggleFAQ(clickedElement) {
         </section>
 
         <footer>
-            <div class="foot-logo">COVE & KIN</div>
+            <div class="foot-logo">COVENKIN</div>
             <div>Designed for those who move different.</div>
             <div class="foot-socials">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
@@ -4537,7 +4569,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-product" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -4556,6 +4588,16 @@ function toggleFAQ(clickedElement) {
             </div>
         </header>
 
+<div class="sticky-cart-bar" id="sticky-cart-bar">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div id="sticky-img" style="width: 40px; height: 50px; background: #222 center/cover;"></div>
+                <div>
+                    <div id="sticky-title" style="font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Oversized Core Tee</div>
+                    <div id="sticky-price" style="font-size: 0.8rem; color: #a0a0a0; margin-top: 2px;">₹799.00</div>
+                </div>
+            </div>
+            <button class="checkout-btn" style="width: auto; padding: 1rem 2.5rem;" onclick="document.getElementById('pdp-add-to-cart').click();">ADD TO CART</button>
+        </div>
         <div class="breadcrumbs">
             <a onclick="navigate('page-home')">Home</a> <span>›</span> <a onclick="navigate('page-categories')">Shop</a> <span>›</span> <a onclick="navigate('page-shop')">T-Shirts</a> <span>›</span> <span style="color:#fff;">Oversized Core Tee</span>
         </div>
@@ -4719,7 +4761,7 @@ function toggleFAQ(clickedElement) {
 
 <div id="page-intimate" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -4737,17 +4779,6 @@ function toggleFAQ(clickedElement) {
                 </div>
             </div>
         </header>
-
-<div class="sticky-cart-bar" id="sticky-cart-bar">
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <div id="sticky-img" style="width: 40px; height: 50px; background: #222 center/cover;"></div>
-                <div>
-                    <div id="sticky-title" style="font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Oversized Core Tee</div>
-                    <div id="sticky-price" style="font-size: 0.8rem; color: #a0a0a0; margin-top: 2px;">₹799.00</div>
-                </div>
-            </div>
-            <button class="checkout-btn" style="width: auto; padding: 1rem 2.5rem;" onclick="document.getElementById('pdp-add-to-cart').click();">ADD TO CART</button>
-        </div>
 
         <main>
             <div class="hero">
@@ -4839,7 +4870,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-intimate-tops" class="page-container intimate-subpage">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -5021,7 +5052,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-intimate-bottoms" class="page-container intimate-subpage">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -5203,7 +5234,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-intimate-bottoms-men" class="page-container intimate-subpage">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -5850,10 +5881,11 @@ function closeAllOverlays() {
             
             // Also close size guide if open
             const sizeGuide = document.getElementById('size-guide-modal');
-            if(sizeGuide) {
+            if(sizeGuide && sizeGuide.style.display !== 'none') {
                 sizeGuide.style.opacity = '0';
                 sizeGuide.style.transform = 'translate(-50%, -45%)';
-                setTimeout(() => sizeGuide.style.display = 'none', 400);
+                // Only hide if it wasn't reopened during the fade-out
+                setTimeout(() => { if (sizeGuide.style.opacity === '0') sizeGuide.style.display = 'none'; }, 400);
             }
         }
 
@@ -5933,11 +5965,17 @@ function closeAllOverlays() {
         }
 
         // Add Listeners to all heart icons on ALL product cards (Shop + Intimate)
-        document.querySelectorAll('.p-heart svg, .r-heart, .heart-icon').forEach(heart => {
-            heart.addEventListener('click', function(e) {
-                e.stopPropagation(); // Prevents navigating to product page
+        // Delegated (capture phase) so it also works for hearts on pages further down the
+        // file and on product cards that are cloned/generated after page load.
+        document.addEventListener('click', function(e) {
+                const hit = e.target.closest('.p-heart, .r-heart, .heart-icon');
+                if (!hit) return;
+                e.stopPropagation(); // Prevents opening quick view / navigating to product page
+                e.preventDefault();
+                const heart = hit.classList.contains('p-heart') ? (hit.querySelector('svg') || hit) : hit;
                 
-                const card = this.closest('.product-card') || this.closest('.r-card');
+                const card = heart.closest('.product-card') || heart.closest('.r-card');
+                if (!card) return;
                 
                 // Smart select Title and Price depending on which page we are on
                 const titleEl = card.querySelector('.p-title') || card.querySelector('.r-name') || card.querySelector('.product-title');
@@ -5958,16 +5996,15 @@ function closeAllOverlays() {
                     imgSrc = bgImage.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
                 }
                 
-                toggleWishlist(title, price, imgSrc, this);
-            });
-        });
+                toggleWishlist(title, price, imgSrc, heart);
+        }, true);
 
 function goToCheckout() {
             const cartItems = document.querySelectorAll('.cart-items .cart-item');
             const checkoutList = document.getElementById('checkout-items-list');
             
             if (cartItems.length === 0) {
-                alert("Your cart is empty!");
+                if (window.ckToast) ckToast("Your cart is empty. Add something you love first."); else alert("Your cart is empty!");
                 return;
             }
 
@@ -6260,8 +6297,15 @@ document.addEventListener('click', function(e) {
 });
 
 // 6. Sticky Cart Scroll Listener (Only triggers on Product Page)
-const pdpMainContainer = document.querySelector('#page-product main');
-pdpMainContainer.addEventListener('scroll', () => {
+// The product page scrolls with the window (there is no <main> on that page),
+// so listen on the window and only react while the product page is open.
+window.addEventListener('scroll', () => {
+    const pdpPage = document.getElementById('page-product');
+    if (!pdpPage || !pdpPage.classList.contains('active')) {
+        const bar = document.getElementById('sticky-cart-bar');
+        if (bar) bar.classList.remove('visible');
+        return;
+    }
     const mainCartBtn = document.getElementById('pdp-add-to-cart');
     const stickyBar = document.getElementById('sticky-cart-bar');
     
@@ -6363,7 +6407,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S SHIRTS PAGE -->
 <div id="page-men-shirts" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVE & KIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -6546,7 +6590,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S T-SHIRTS PAGE -->
 <div id="page-men-tshirts" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVE & KIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -6730,7 +6774,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S HOODIES PAGE -->
 <div id="page-men-hoodies" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVE & KIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -6912,7 +6956,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S BOTTOMWEAR PAGE -->
 <div id="page-men-bottomwear" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVE & KIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7095,7 +7139,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S CO-ORD SETS PAGE -->
 <div id="page-men-cordsets" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVE & KIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7277,7 +7321,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
 <div id="page-checkout" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
             <div class="header-icons">
                 <i class="ph-light ph-x" style="cursor:pointer;" onclick="closeCheckout()"></i>
             </div>
@@ -7344,7 +7388,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Tops Page -->
     <div id="page-women-tops" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 3px; cursor: pointer; color: #fff;">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 3px; cursor: pointer; color: #fff;">COVENKIN</a>
             
             <nav>
                 <ul style="display: flex; list-style: none; gap: 3.5rem; margin: 0; padding: 0; align-items: center;">
@@ -7530,7 +7574,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Shirts Page -->
     <div id="page-women-shirts" class="page-container">
         <header>
-            <div class="logo">COVE & KIN</div>
+            <div class="logo">COVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7714,7 +7758,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Sweatshirts & Hoodies Page -->
     <div id="page-women-hoodies" class="page-container">
         <header>
-            <div class="logo">COVE & KIN</div>
+            <div class="logo">COVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7897,7 +7941,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Bottomwear Page -->
     <div id="page-women-bottomwear" class="page-container">
         <header>
-            <div class="logo">COVE & KIN</div>
+            <div class="logo">COVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -8080,7 +8124,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Co-ord Sets Page -->
     <div id="page-women-cordsets" class="page-container">
         <header>
-            <div class="logo">COVE & KIN</div>
+            <div class="logo">COVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -8321,7 +8365,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
 <div class="page-container mens-category-page" id="page-combos">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8401,7 +8445,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
 <div class="page-container mens-category-page" id="page-combo-shirts">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8480,7 +8524,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-tshirts">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8559,7 +8603,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-hoodies">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8638,7 +8682,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-bottomwear">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8717,7 +8761,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-cordsets">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVE & KIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8809,7 +8853,7 @@ document.querySelectorAll('.product-card').forEach(card => {
         if(sizeGuide) {
             sizeGuide.style.opacity = '0';
             sizeGuide.style.transform = 'translate(-50%, -45%)';
-            setTimeout(() => sizeGuide.style.display = 'none', 400);
+            setTimeout(() => { if (sizeGuide.style.opacity === '0') sizeGuide.style.display = 'none'; }, 400);
         }
         
         // Remove the background blur
@@ -8862,14 +8906,21 @@ document.querySelectorAll('.product-card').forEach(card => {
         const formContainer = subscribeBtn.parentElement;
         const phoneInput = formContainer.querySelector('input'); // Looks for any input
 
-        // 1. Basic Validation: Check if it's empty
-        if (!phoneInput || phoneInput.value.trim() === '') {
+        // 1. Basic Validation: empty, or not a valid email / phone number
+        const rawValue = phoneInput ? phoneInput.value.trim() : '';
+        const isEmailField = phoneInput && phoneInput.type === 'email';
+        const isValid = isEmailField
+            ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawValue)
+            : rawValue.replace(/\D/g, '').length >= 10;
+        if (!phoneInput || !isValid) {
             if(phoneInput) {
                 const originalPlaceholder = phoneInput.placeholder;
                 
                 // Show the error message in the placeholder
                 phoneInput.value = '';
-                phoneInput.placeholder = 'Please fill in the Phone Number First';
+                phoneInput.placeholder = rawValue === ''
+                    ? (isEmailField ? 'Please enter your email first' : 'Please enter your WhatsApp number first')
+                    : (isEmailField ? 'Please enter a valid email' : 'Please enter a valid 10-digit number');
                 
                 // Flash the button text red to get their attention
                 const originalColor = subscribeBtn.style.color;
@@ -8986,30 +9037,48 @@ document.addEventListener("DOMContentLoaded", function() {
         
         const availableSizes = Array.from(sizeBoxes).map(box => box.innerText);
 
-        // 2. Generate 15 Rows (90 items) dynamically to fill the page
-        productGrid.innerHTML = ''; 
-        
-        let catIndex = 0;
-        for (let i = 0; i < 90; i++) {
-            const clone = originalCards[i % originalCards.length].cloneNode(true);
-            const assignedCategory = subCategories[catIndex % subCategories.length];
-            
-            // Assign a random assortment of sizes so the size filter works realistically
-            const randomSize1 = availableSizes[Math.floor(Math.random() * availableSizes.length)];
-            const randomSize2 = availableSizes[Math.floor(Math.random() * availableSizes.length)];
-            
-            clone.setAttribute('data-category', assignedCategory);
-            clone.setAttribute('data-sizes', `${randomSize1},${randomSize2}`);
-            clone.style.display = 'flex'; 
-            
-            // Update the title visually so you can see the filter working!
-            const titleEl = clone.querySelector('.product-title');
-            if (titleEl) {
-                titleEl.innerText = `${assignedCategory.toUpperCase()} - VOL ${Math.floor(i/subCategories.length) + 1}`;
+        // 2. Prepare the product cards for filtering.
+        // Each real product keeps its own name. Its sub-category is worked out from
+        // keywords in the name (e.g. "LINEN" -> "Linen Shirts"); products that don't
+        // match a sub-category still show under "All".
+        // Set DEMO_FILL_GRID to true to pad the grid to 90 cards with repeated
+        // products (handy for previewing the layout before the full catalogue exists).
+        const DEMO_FILL_GRID = false;
+
+        const wordsOf = name => name.toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/[\s-]+/)
+            .map(w => w.replace(/s$/, '')).filter(w => w.length > 2);
+        const wordCounts = {};
+        subCategories.forEach(c => new Set(wordsOf(c)).forEach(w => wordCounts[w] = (wordCounts[w] || 0) + 1));
+        // Words shared by most sub-categories (e.g. "shirt" in "Printed Shirts") don't tell them apart
+        const isGeneric = w => subCategories.length > 1 && wordCounts[w] > subCategories.length / 2;
+        function guessCategory(title) {
+            const t = title.toLowerCase();
+            for (const cat of subCategories) {
+                const keys = wordsOf(cat).filter(w => !isGeneric(w));
+                if (keys.some(k => t.includes(k))) return cat;
             }
-            
+            return '';
+        }
+
+        productGrid.innerHTML = '';
+        const total = DEMO_FILL_GRID ? 90 : originalCards.length;
+        for (let i = 0; i < total; i++) {
+            const clone = DEMO_FILL_GRID ? originalCards[i % originalCards.length].cloneNode(true) : originalCards[i];
+            const titleEl = clone.querySelector('.product-title');
+            const title = titleEl ? titleEl.innerText : '';
+            let assignedCategory = guessCategory(title);
+            if (!assignedCategory && DEMO_FILL_GRID) assignedCategory = subCategories[i % subCategories.length];
+
+            // No stock data yet (no backend), so every product is treated as available in every size
+            const sizes = DEMO_FILL_GRID
+                ? [availableSizes[Math.floor(Math.random() * availableSizes.length)], availableSizes[Math.floor(Math.random() * availableSizes.length)]]
+                : availableSizes;
+
+            clone.setAttribute('data-category', assignedCategory);
+            clone.setAttribute('data-sizes', sizes.join(','));
+            clone.setAttribute('data-order', i);
+            clone.style.display = 'flex';
             productGrid.appendChild(clone);
-            catIndex++;
         }
 
         // 3. The Filter Engine State
@@ -9025,7 +9094,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 const cardSizes = card.getAttribute('data-sizes');
                 
                 const matchCategory = (currentCategory === 'all' || cardCat === currentCategory);
-                const matchSize = (currentSize === 'all' || cardSizes.includes(currentSize));
+                const matchSize = (currentSize === 'all' || (cardSizes || '').split(',').includes(currentSize));
                 
                 if (matchCategory && matchSize) {
                     card.style.display = 'flex';
@@ -9144,10 +9213,10 @@ document.addEventListener("DOMContentLoaded", function() {
                 <div class="faq-accordion-container">
                     <div class="faq-item active" onclick="toggleFAQ(this)">
                         <div class="faq-question-row">
-                            <span class="faq-question">WHAT IS COVE & KIN?</span>
+                            <span class="faq-question">WHAT IS COVENKIN?</span>
                             <span class="faq-icon">—</span>
                         </div>
-                        <div class="faq-answer">COVE & KIN is a modern essentials brand focused on minimal streetwear, elevated basics, intimate wear, and timeless everyday pieces designed for comfort, confidence, and movement.</div>
+                        <div class="faq-answer">COVENKIN is a modern essentials brand focused on minimal streetwear, elevated basics, intimate wear, and timeless everyday pieces designed for comfort, confidence, and movement.</div>
                     </div>
                     
                     <div class="faq-item" onclick="toggleFAQ(this)">
@@ -9160,7 +9229,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     
                     <div class="faq-item" onclick="toggleFAQ(this)">
                         <div class="faq-question-row">
-                            <span class="faq-question">WHERE IS COVE & KIN BASED?</span>
+                            <span class="faq-question">WHERE IS COVENKIN BASED?</span>
                             <span class="faq-icon">+</span>
                         </div>
                         <div class="faq-answer">We are proudly designed and based out of Chennai, India, shipping our premium apparel to customers worldwide.</div>
@@ -9222,13 +9291,13 @@ document.addEventListener("DOMContentLoaded", function() {
     <main style="position: relative; z-index: 2;">
         <div class="terms-wrapper">
             
-            <h1 class="terms-title">COVE & KIN —<br>TERMS & CONDITIONS</h1>
+            <h1 class="terms-title">COVENKIN —<br>TERMS & CONDITIONS</h1>
             <p class="terms-date">LAST UPDATED<br>MAY 2026</p>
             <div class="terms-divider"></div>
 
             <div class="terms-section">
                 <h2>INTRODUCTION</h2>
-                <p>Welcome to COVE & KIN.</p>
+                <p>Welcome to COVENKIN.</p>
                 <p>These Terms & Conditions govern your use of our website, products, services, and purchases made through our platform. By accessing or using our website, you agree to comply with these terms.</p>
                 <p>If you do not agree with any part of these terms, please discontinue use of the website immediately.</p>
             </div>
@@ -9245,7 +9314,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             <div class="terms-section">
                 <h2>PRODUCTS & AVAILABILITY</h2>
-                <p>All products displayed on COVE & KIN are subject to availability. We reserve the right to:</p>
+                <p>All products displayed on COVENKIN are subject to availability. We reserve the right to:</p>
                 <ul>
                     <li>discontinue products at any time</li>
                     <li>modify pricing without prior notice</li>
@@ -9258,7 +9327,7 @@ document.addEventListener("DOMContentLoaded", function() {
             <div class="terms-section">
                 <h2>PRICING</h2>
                 <p>All prices displayed on the website are listed in INR (₹) unless otherwise stated.</p>
-                <p>COVE & KIN reserves the right to:</p>
+                <p>COVENKIN reserves the right to:</p>
                 <ul>
                     <li>correct pricing errors</li>
                     <li>modify prices without prior notice</li>
@@ -9281,7 +9350,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             <div class="terms-section">
                 <h2>SHIPPING & DELIVERY</h2>
-                <p>Estimated delivery timelines are provided for convenience only. COVE & KIN is not responsible for delays caused by:</p>
+                <p>Estimated delivery timelines are provided for convenience only. COVENKIN is not responsible for delays caused by:</p>
                 <ul>
                     <li>courier partners</li>
                     <li>weather conditions</li>
@@ -9308,7 +9377,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     <li>final sale items</li>
                     <li>damaged products caused by misuse</li>
                 </ul>
-                <p>COVE & KIN reserves the right to reject returns that fail quality inspection.</p>
+                <p>COVENKIN reserves the right to reject returns that fail quality inspection.</p>
             </div>
 
             <div class="terms-section">
@@ -9331,12 +9400,12 @@ document.addEventListener("DOMContentLoaded", function() {
                     <li>Wallets</li>
                     <li>Cash on Delivery (eligible locations)</li>
                 </ul>
-                <p>COVE & KIN does not store your payment information directly. All transactions are securely processed through trusted third-party payment gateways.</p>
+                <p>COVENKIN does not store your payment information directly. All transactions are securely processed through trusted third-party payment gateways.</p>
             </div>
 
             <div class="terms-section">
                 <h2>INTELLECTUAL PROPERTY</h2>
-                <p>All content on this website, including logos, branding, product images, website design, graphics, videos, text, and layouts belongs exclusively to COVE & KIN and may not be copied, reproduced, distributed, or used without written permission.</p>
+                <p>All content on this website, including logos, branding, product images, website design, graphics, videos, text, and layouts belongs exclusively to COVENKIN and may not be copied, reproduced, distributed, or used without written permission.</p>
             </div>
 
             <div class="terms-section">
@@ -9354,17 +9423,17 @@ document.addEventListener("DOMContentLoaded", function() {
 
             <div class="terms-section">
                 <h2>THIRD-PARTY LINKS</h2>
-                <p>Our website may contain links to third-party services or websites. COVE & KIN is not responsible for third-party content, privacy practices, external services, or damages arising from third-party use.</p>
+                <p>Our website may contain links to third-party services or websites. COVENKIN is not responsible for third-party content, privacy practices, external services, or damages arising from third-party use.</p>
             </div>
 
             <div class="terms-section">
                 <h2>LIMITATION OF LIABILITY</h2>
-                <p>COVE & KIN shall not be held liable for indirect damages, incidental losses, delays, service interruptions, technical issues, or unauthorized access beyond reasonable control. Use of the website is at your own risk.</p>
+                <p>COVENKIN shall not be held liable for indirect damages, incidental losses, delays, service interruptions, technical issues, or unauthorized access beyond reasonable control. Use of the website is at your own risk.</p>
             </div>
 
             <div class="terms-section">
                 <h2>MODIFICATIONS</h2>
-                <p>COVE & KIN reserves the right to update these terms, modify website content, or revise policies. Changes become effective immediately upon posting.</p>
+                <p>COVENKIN reserves the right to update these terms, modify website content, or revise policies. Changes become effective immediately upon posting.</p>
             </div>
 
             <div class="terms-section">
@@ -9375,8 +9444,8 @@ document.addEventListener("DOMContentLoaded", function() {
             <div class="terms-section">
                 <h2>CONTACT</h2>
                 <p>For questions regarding these Terms & Conditions:<br>
-                Email: <a href="mailto:support@coveandkin.com" style="color: #c9ad96; text-decoration: none;">support@coveandkin.com</a><br>
-                Instagram: <a href="#" style="color: #c9ad96; text-decoration: none;">@coveandkin</a></p>
+                Email: <a href="mailto:covenkin@gmail.com" style="color: #c9ad96; text-decoration: none;">covenkin@gmail.com</a><br>
+                Instagram: <a href="https://www.instagram.com/covenkin" target="_blank" rel="noopener" class="ck-social" data-social="instagram" style="color: #c9ad96; text-decoration: none;">@covenkin</a></p>
             </div>
         </div>
     </main>
@@ -9392,13 +9461,13 @@ document.addEventListener("DOMContentLoaded", function() {
     <main style="position: relative; z-index: 2;">
         <div class="terms-wrapper">
             
-            <h1 class="terms-title">COVE & KIN —<br>PRIVACY POLICY</h1>
+            <h1 class="terms-title">COVENKIN —<br>PRIVACY POLICY</h1>
             <p class="terms-date">LAST UPDATED<br>MAY 2026</p>
             <div class="terms-divider"></div>
 
             <div class="terms-section">
                 <h2>INTRODUCTION</h2>
-                <p>At COVE & KIN, your privacy matters to us.</p>
+                <p>At COVENKIN, your privacy matters to us.</p>
                 <p>This Privacy Policy explains how we collect, use, store, and protect your information when you use our website or purchase our products.</p>
                 <p>By using our website, you consent to the practices described below.</p>
             </div>
@@ -9454,7 +9523,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             <div class="terms-section">
                 <h2>COOKIES</h2>
-                <p>COVE & KIN uses cookies to:</p>
+                <p>COVENKIN uses cookies to:</p>
                 <ul>
                     <li>improve website functionality</li>
                     <li>analyze visitor behavior</li>
@@ -9490,7 +9559,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             <div class="terms-section">
                 <h2>SHARING OF INFORMATION</h2>
-                <p>COVE & KIN does not sell customer information. We may share information only:</p>
+                <p>COVENKIN does not sell customer information. We may share information only:</p>
                 <ul>
                     <li>with logistics partners</li>
                     <li>payment providers</li>
@@ -9517,14 +9586,14 @@ document.addEventListener("DOMContentLoaded", function() {
 
             <div class="terms-section">
                 <h2>POLICY UPDATES</h2>
-                <p>COVE & KIN reserves the right to update this Privacy Policy at any time. Changes become effective immediately upon publication on the website.</p>
+                <p>COVENKIN reserves the right to update this Privacy Policy at any time. Changes become effective immediately upon publication on the website.</p>
             </div>
 
             <div class="terms-section">
                 <h2>CONTACT US</h2>
                 <p>For privacy-related concerns or questions:<br>
-                Email: <a href="mailto:support@coveandkin.com" style="color: #c9ad96; text-decoration: none;">support@coveandkin.com</a><br>
-                Instagram: <a href="#" style="color: #c9ad96; text-decoration: none;">@coveandkin</a></p>
+                Email: <a href="mailto:covenkin@gmail.com" style="color: #c9ad96; text-decoration: none;">covenkin@gmail.com</a><br>
+                Instagram: <a href="https://www.instagram.com/covenkin" target="_blank" rel="noopener" class="ck-social" data-social="instagram" style="color: #c9ad96; text-decoration: none;">@covenkin</a></p>
             </div>
         </div>
     </main>
@@ -9591,6 +9660,699 @@ document.addEventListener("DOMContentLoaded", function() {
         lenis.start();
     };
 });
+</script>
+
+<!-- =========================================================
+     COVENKIN FRONT-END ENHANCEMENTS
+     Front-end only (there is no backend yet): sign-in, orders and
+     messages are simulated in the browser so every button responds.
+     ========================================================= -->
+<script>
+// ---- Edit these with your real details -------------------------------
+// Paste your profile URLs here. While a link is empty, clicking the icon
+// shows a "coming soon" message instead of going nowhere.
+const COVENKIN_SOCIAL_LINKS = {
+    // Placeholder links for now: swap in the real profile URLs when the accounts are ready
+    instagram: 'https://www.instagram.com/covenkin',
+    threads: 'https://www.threads.net/@covenkin',
+    facebook: 'https://www.facebook.com/covenkin',
+    youtube: 'https://www.youtube.com/@covenkin'
+};
+// Video used by "WATCH VIDEO" on the product page (falls back to a message if missing)
+const COVENKIN_PRODUCT_VIDEO = 'hero.mp4';
+// ---------------------------------------------------------------------
+
+(function () {
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const parsePrice = t => parseFloat(String(t || '').replace(/[^\d.]/g, '')) || 0;
+    const formatPrice = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const bgUrl = el => {
+        if (!el) return '';
+        const raw = el.style.backgroundImage || getComputedStyle(el).backgroundImage || '';
+        const m = raw.match(/url\(["']?(.*?)["']?\)/);
+        return m ? m[1] : '';
+    };
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // ---------------------------------------------------------------
+    // Toast
+    // ---------------------------------------------------------------
+    const toastEl = document.createElement('div');
+    toastEl.id = 'ck-toast';
+    document.body.appendChild(toastEl);
+    let toastTimer;
+    window.ckToast = function (msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    };
+
+    // Generic modal helper
+    function makeModal(id, innerHtml) {
+        let m = document.getElementById(id);
+        if (!m) {
+            m = document.createElement('div');
+            m.id = id;
+            m.className = 'ck-modal';
+            document.body.appendChild(m);
+            m.addEventListener('click', e => { if (e.target === m) closeModal(m); });
+        }
+        m.innerHTML = innerHtml;
+        return m;
+    }
+    function openModal(m) { m.classList.add('active'); if (window.lenis) window.lenis.stop(); }
+    function closeModal(m) {
+        m.classList.remove('active');
+        const v = m.querySelector('video'); if (v) v.pause();
+        if (window.lenis) window.lenis.start();
+    }
+    window.ckCloseModal = id => { const m = document.getElementById(id); if (m) closeModal(m); };
+
+    // ---------------------------------------------------------------
+    // 1. Hero video: make sure it plays (and resumes when you come back home)
+    // ---------------------------------------------------------------
+    const heroVideo = document.getElementById('hero-video');
+    function playHero() {
+        if (!heroVideo) return;
+        heroVideo.muted = true; // browsers only autoplay muted video
+        const p = heroVideo.play();
+        if (p && p.catch) p.catch(() => { /* poster image stays visible */ });
+    }
+    if (heroVideo) {
+        const sources = heroVideo.querySelectorAll('source');
+        const last = sources[sources.length - 1];
+        if (last) last.addEventListener('error', () => console.warn('[COVENKIN] Hero video file not found. Upload it to the repo root as hero.mp4.'));
+        playHero();
+    }
+
+    // Wrap navigate() once to add page-change behaviour
+    const baseNavigate = window.navigate;
+    window.navigate = function (id) {
+        baseNavigate(id);
+        if (id === 'page-home') playHero();
+        else if (heroVideo) heroVideo.pause();
+    };
+
+    // ---------------------------------------------------------------
+    // 2. Social icons and @handle links
+    // ---------------------------------------------------------------
+    function socialNameFor(el) {
+        if (el.dataset && el.dataset.social) return el.dataset.social;
+        const cls = (el.getAttribute('class') || '').toLowerCase();
+        for (const n of ['instagram', 'threads', 'facebook', 'youtube']) if (cls.includes(n)) return n;
+        const footSocials = el.closest('.foot-socials');
+        if (footSocials) {
+            const idx = $$('svg', footSocials).indexOf(el.closest('svg'));
+            return ['instagram', 'threads', 'facebook', 'youtube'][idx] || null;
+        }
+        return null;
+    }
+    $$('.ph-instagram-logo, .ph-threads-logo, .ph-facebook-logo, .ph-youtube-logo, .fa-instagram, .fa-threads, .fa-facebook-f, .fa-youtube, .foot-socials svg')
+        .forEach(el => el.classList.add('ck-social'));
+    document.addEventListener('click', e => {
+        const el = e.target.closest('.ck-social');
+        if (!el) return;
+        e.preventDefault();
+        const name = socialNameFor(el);
+        const url = name && COVENKIN_SOCIAL_LINKS[name];
+        if (url) window.open(url, '_blank', 'noopener');
+        else ckToast('Our ' + (name ? name.charAt(0).toUpperCase() + name.slice(1) : 'social') + ' page is coming soon.');
+    });
+
+    // ---------------------------------------------------------------
+    // 3. Broken product images: hide the broken-image icon
+    // ---------------------------------------------------------------
+    function markMissing(img) {
+        img.classList.add('ck-img-missing');
+        if (img.parentElement) img.parentElement.classList.add('ck-img-missing-box');
+    }
+    $$('img').forEach(img => {
+        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) markMissing(img);
+        img.addEventListener('error', () => markMissing(img));
+    });
+
+    // ---------------------------------------------------------------
+    // 4. Search
+    // ---------------------------------------------------------------
+    const searchOverlay = document.getElementById('search-overlay');
+    const searchInput = searchOverlay && $('input', searchOverlay);
+    let resultsBox = null;
+    if (searchOverlay) {
+        resultsBox = document.createElement('div');
+        resultsBox.id = 'ck-search-results';
+        searchOverlay.appendChild(resultsBox);
+    }
+    function pageLabel(page) {
+        if (!page) return '';
+        const h1 = $('.hero h1', page);
+        const sub = $('.hero .hero-sub', page);
+        const name = h1 ? h1.innerText.replace(/\s+/g, ' ').trim() : page.id.replace('page-', '');
+        return (sub ? sub.innerText.trim() + ' · ' : '') + name;
+    }
+    function catalogue() {
+        const seen = new Set();
+        const items = [];
+        $$('.page-container .product-card').forEach(card => {
+            const titleEl = $('.product-title', card) || $('.p-title', card);
+            if (!titleEl) return;
+            const title = titleEl.innerText.trim();
+            const page = card.closest('.page-container');
+            const key = title + '|' + (page && page.id);
+            if (!title || seen.has(key)) return;
+            seen.add(key);
+            const priceEl = $('.product-price', card) || $('.p-price', card);
+            const img = $('img', card);
+            const image = img ? img.getAttribute('src') : bgUrl($('.product-image', card));
+            items.push({ title, price: priceEl ? priceEl.innerText.trim() : '', image, card, page });
+        });
+        return items;
+    }
+    function runSearch(q) {
+        if (!resultsBox) return;
+        q = (q || '').trim().toLowerCase();
+        if (!q) { resultsBox.innerHTML = ''; return; }
+        const terms = q.split(/\s+/);
+        const hits = catalogue().filter(it => {
+            const hay = (it.title + ' ' + pageLabel(it.page)).toLowerCase();
+            return terms.every(t => hay.includes(t.replace(/s$/, '')));
+        }).slice(0, 12);
+        if (!hits.length) {
+            resultsBox.innerHTML = '<div class="ck-no-results">No pieces found for "' + escapeHtml(q) + '". Try "shirt", "hoodie" or "cargo".</div>';
+            return;
+        }
+        resultsBox.innerHTML = '';
+        hits.forEach(it => {
+            const row = document.createElement('div');
+            row.className = 'ck-result';
+            row.innerHTML = '<div class="ck-result-img"></div><div><div class="ck-result-title"></div><div class="ck-result-meta"></div></div>';
+            if (it.image) $('.ck-result-img', row).style.backgroundImage = "url('" + it.image.replace(/'/g, "\\'") + "')";
+            $('.ck-result-title', row).textContent = it.title;
+            $('.ck-result-meta', row).textContent = it.price + (it.page ? '  ·  ' + pageLabel(it.page) : '');
+            row.addEventListener('click', () => {
+                closeAllOverlays();
+                if (it.page) navigate(it.page.id);
+                setTimeout(() => it.card.click(), 60); // opens the Quick View for that piece
+            });
+            resultsBox.appendChild(row);
+        });
+    }
+    if (searchInput) {
+        let t;
+        searchInput.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => runSearch(searchInput.value), 150); });
+        searchInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                runSearch(searchInput.value);
+                const first = resultsBox && $('.ck-result', resultsBox);
+                if (first) first.click();
+            }
+        });
+    }
+    window.ckSearchTag = function (tag) {
+        if (!searchInput) return;
+        searchInput.value = tag;
+        runSearch(tag);
+        searchInput.focus();
+    };
+
+    // ---------------------------------------------------------------
+    // 5. Sign in / create account (stored in this browser only)
+    // ---------------------------------------------------------------
+    const USER_KEY = 'covenkin_user';
+    const getUser = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; } };
+    const profileModal = document.getElementById('profile-modal');
+    if (profileModal && !document.getElementById('account-view')) {
+        const acc = document.createElement('div');
+        acc.id = 'account-view';
+        acc.innerHTML =
+            '<div class="profile-header"><h2>COVENKIN</h2><p id="account-greeting">Welcome back.</p></div>' +
+            '<button class="ck-link-btn" type="button" id="acc-wishlist">MY WISHLIST</button>' +
+            '<button class="ck-link-btn" type="button" id="acc-cart">MY CART</button>' +
+            '<button class="profile-btn" type="button" id="acc-signout">SIGN OUT</button>';
+        profileModal.appendChild(acc);
+        $('#acc-wishlist').addEventListener('click', () => openWishlist());
+        $('#acc-cart').addEventListener('click', () => openCart());
+        $('#acc-signout').addEventListener('click', () => {
+            localStorage.removeItem(USER_KEY);
+            closeAllOverlays();
+            ckToast('You have been signed out.');
+        });
+    }
+    function showAccountView(user) {
+        $('#login-view').style.display = 'none';
+        $('#signup-view').style.display = 'none';
+        const acc = $('#account-view');
+        acc.style.display = 'flex';
+        $('#account-greeting').textContent = 'Hi ' + user.name + ', welcome back.';
+    }
+    const baseToggleAuth = window.toggleAuthView;
+    window.toggleAuthView = function (view) {
+        const acc = $('#account-view');
+        if (acc) acc.style.display = 'none';
+        baseToggleAuth(view);
+    };
+    const baseOpenProfile = window.openProfile;
+    window.openProfile = function () {
+        baseOpenProfile();
+        const user = getUser();
+        if (user) showAccountView(user);
+    };
+    function flagInvalid(input, bad) {
+        input.classList.toggle('ck-invalid', bad);
+        if (bad) input.addEventListener('input', () => input.classList.remove('ck-invalid'), { once: true });
+        return bad;
+    }
+    window.ckSignIn = function () {
+        const [phone, pass] = $$('#login-view input');
+        const badPhone = flagInvalid(phone, phone.value.replace(/\D/g, '').length < 10);
+        const badPass = flagInvalid(pass, pass.value.length < 6);
+        if (badPhone || badPass) {
+            ckToast(badPhone ? 'Enter your 10-digit WhatsApp number.' : 'Password must be at least 6 characters.');
+            return;
+        }
+        localStorage.setItem(USER_KEY, JSON.stringify({ name: 'there', phone: phone.value.trim() }));
+        phone.value = ''; pass.value = '';
+        closeAllOverlays();
+        ckToast('Signed in. Welcome back to COVENKIN.');
+    };
+    window.ckSignUp = function () {
+        const [first, last, email, pass] = $$('#signup-view input');
+        const bads = [
+            flagInvalid(first, first.value.trim() === ''),
+            flagInvalid(email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())),
+            flagInvalid(pass, pass.value.length < 6)
+        ];
+        if (bads.some(Boolean)) {
+            ckToast(bads[0] ? 'Please enter your first name.' : bads[1] ? 'Please enter a valid email.' : 'Password must be at least 6 characters.');
+            return;
+        }
+        localStorage.setItem(USER_KEY, JSON.stringify({ name: first.value.trim(), email: email.value.trim() }));
+        [first, last, email, pass].forEach(i => i.value = '');
+        closeAllOverlays();
+        ckToast('Welcome to COVENKIN, ' + JSON.parse(localStorage.getItem(USER_KEY)).name + '.');
+    };
+
+    // ---------------------------------------------------------------
+    // 6. Wishlist: keep heart icons in sync with the wishlist drawer
+    // ---------------------------------------------------------------
+    const baseRenderWishlist = window.renderWishlist;
+    window.renderWishlist = function () {
+        baseRenderWishlist();
+        const titles = new Set((typeof wishlistData !== 'undefined' ? wishlistData : []).map(i => i.title));
+        $$('.p-heart svg, .r-heart, .heart-icon').forEach(h => {
+            const card = h.closest('.product-card') || h.closest('.r-card');
+            if (!card) return;
+            const t = $('.p-title', card) || $('.r-name', card) || $('.product-title', card);
+            const on = t && titles.has(t.innerText);
+            if (h.tagName.toLowerCase() === 'svg') h.style.fill = on ? '#fff' : 'none';
+            else if (h.classList.contains('fa-heart')) {
+                h.classList.toggle('fa-solid', on);
+                h.classList.toggle('fa-regular', !on);
+            }
+        });
+    };
+    const baseToggleWishlist = window.toggleWishlist;
+    window.toggleWishlist = function (title, price, img, el) {
+        const had = typeof wishlistData !== 'undefined' && wishlistData.some(i => i.title === title);
+        baseToggleWishlist(title, price, img, el);
+        ckToast(had ? 'Removed from your wishlist.' : 'Saved to your wishlist.');
+    };
+
+    // ---------------------------------------------------------------
+    // 7. Shop page (VIEW ALL): category, size, colour filters, sort, clear all
+    // ---------------------------------------------------------------
+    const CATEGORY_RULES = {
+        'shirts': t => /shirt/.test(t) && !/t-shirt|tee/.test(t),
+        't-shirts': t => /\btee\b|t-shirt/.test(t),
+        'tops': t => /top|tank|cami|tee/.test(t),
+        'hoodies': t => /hoodie|sweatshirt/.test(t),
+        'sweatshirts': t => /hoodie|sweatshirt/.test(t),
+        'bottomwear': t => /pant|cargo|trouser|jogger|short|skirt|bottom/.test(t),
+        'co-ord sets': t => /co-ord|coord|\bset\b/.test(t)
+    };
+    function rgbOf(el) { return getComputedStyle(el).backgroundColor; }
+    [['sidebar-men', 'products-men'], ['sidebar-women', 'products-women']].forEach(([sid, pid]) => {
+        const sidebar = document.getElementById(sid);
+        const area = document.getElementById(pid);
+        if (!sidebar || !area) return;
+        const grid = $('.grid-container', area);
+        if (!grid) return;
+        const cards = $$('.product-card', grid);
+        cards.forEach((c, i) => c.dataset.order = i);
+        const checkboxes = $$('.cat-item input[type=checkbox]', sidebar);
+        const sizeBoxes = $$('.size-box', sidebar);
+        const colorCircles = $$('.color-circle', sidebar);
+        const sortSelect = $('.sort-dropdown', area);
+        const countSpan = $('.products-count span', area);
+        let selectedColor = null;
+        let selectedSize = null;
+
+        if (sortSelect && !Array.from(sortSelect.options).some(o => /HIGH TO LOW/.test(o.text))) {
+            sortSelect.add(new Option('PRICE: HIGH TO LOW'));
+        }
+
+        function apply() {
+            const cats = checkboxes.filter(c => c.checked).map(c => c.parentElement.textContent.replace(/\d+/g, '').trim().toLowerCase());
+            let visible = 0;
+            cards.forEach(card => {
+                const title = (($('.p-title', card) || {}).innerText || '').toLowerCase();
+                const catOk = !cats.length || cats.some(c => (CATEGORY_RULES[c] || (t => t.includes(c.replace(/s$/, ''))))(title));
+                const colorOk = !selectedColor || $$('.p-c-circle', card).some(c => rgbOf(c) === selectedColor);
+                const show = catOk && colorOk; // size: no stock data yet, every product is available in every size
+                card.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            let empty = $('.ck-empty', grid);
+            if (!visible && !empty) {
+                empty = document.createElement('div');
+                empty.className = 'ck-empty';
+                empty.textContent = 'NO PIECES MATCH THESE FILTERS';
+                grid.appendChild(empty);
+            } else if (visible && empty) empty.remove();
+            if (countSpan) countSpan.innerHTML = '| &nbsp;' + visible + ' Item' + (visible === 1 ? '' : 's');
+        }
+        function sort() {
+            const v = sortSelect ? sortSelect.value.toUpperCase() : '';
+            const price = c => parsePrice(($('.p-price', c) || {}).innerText);
+            const sorted = cards.slice().sort((a, b) =>
+                /LOW TO HIGH/.test(v) ? price(a) - price(b) :
+                /HIGH TO LOW/.test(v) ? price(b) - price(a) :
+                a.dataset.order - b.dataset.order);
+            sorted.forEach(c => grid.appendChild(c));
+            const empty = $('.ck-empty', grid); if (empty) grid.appendChild(empty);
+        }
+        checkboxes.forEach(cb => cb.addEventListener('change', apply));
+        sizeBoxes.forEach(box => box.addEventListener('click', () => {
+            const on = !box.classList.contains('active');
+            sizeBoxes.forEach(b => b.classList.remove('active'));
+            box.classList.toggle('active', on);
+            selectedSize = on ? box.innerText.trim() : null;
+            if (on) ckToast('All pieces shown are available in size ' + selectedSize + '.');
+        }));
+        colorCircles.forEach(circle => circle.addEventListener('click', () => {
+            const on = !circle.classList.contains('ck-selected');
+            colorCircles.forEach(c => c.classList.remove('ck-selected'));
+            circle.classList.toggle('ck-selected', on);
+            selectedColor = on ? rgbOf(circle) : null;
+            apply();
+        }));
+        if (sortSelect) sortSelect.addEventListener('change', sort);
+        const clear = $('.clear-all', sidebar);
+        if (clear) clear.addEventListener('click', () => {
+            checkboxes.forEach(c => c.checked = false);
+            sizeBoxes.forEach(b => b.classList.remove('active'));
+            colorCircles.forEach(c => c.classList.remove('ck-selected'));
+            selectedColor = null; selectedSize = null;
+            if (sortSelect) { sortSelect.selectedIndex = 0; sort(); }
+            apply();
+        });
+        // Remember the chosen size for "ADD TO CART" on this page
+        grid.addEventListener('click', e => {
+            if (!selectedSize || !e.target.closest('.add-cart-btn')) return;
+            setTimeout(() => {
+                const card = e.target.closest('.product-card');
+                const title = ($('.p-title', card) || {}).innerText;
+                const row = $$('.cart-items .cart-item').find(r => ($('.cart-item-title', r) || {}).innerText === title);
+                const cur = row && $('.current-size', row);
+                if (cur) cur.firstChild.textContent = selectedSize + ' ';
+            }, 0);
+        });
+        apply();
+    });
+
+    // ---------------------------------------------------------------
+    // 8. Category pages: colour filter, sort, collapsible filter groups, reset
+    // ---------------------------------------------------------------
+    // Runs after the existing category/size filter engine has built each grid.
+    document.addEventListener('DOMContentLoaded', () => {
+        $$('.page-container').forEach(page => {
+            const grid = $('.product-grid', page);
+            const sidebar = $('.sidebar', page);
+            if (!grid || !sidebar || !$('.category-list', page)) return;
+            const toolbar = $('.product-toolbar', page);
+            const countEl = toolbar && toolbar.firstElementChild;
+            const sortEl = toolbar && toolbar.children[1];
+            let selectedColor = null;
+
+            function recount() {
+                if (!countEl) return;
+                const visible = $$('.product-card', grid).filter(c => getComputedStyle(c).display !== 'none').length;
+                const txt = countEl.textContent;
+                countEl.textContent = /\(\d+\)/.test(txt) ? txt.replace(/\(\d+\)/, '(' + visible + ')') : txt.trim() + ' (' + visible + ')';
+                let empty = $('.ck-empty', grid);
+                if (!visible && !empty) {
+                    empty = document.createElement('div');
+                    empty.className = 'ck-empty';
+                    empty.textContent = 'NO PIECES MATCH THESE FILTERS';
+                    grid.appendChild(empty);
+                } else if (visible && empty) empty.remove();
+            }
+            function applyColor() {
+                $$('.product-card', grid).forEach(card => {
+                    const ok = !selectedColor || $$('.product-colors .color-circle', card).some(c => getComputedStyle(c).backgroundColor === selectedColor);
+                    if (ok) card.removeAttribute('data-ck-color-hidden'); else card.setAttribute('data-ck-color-hidden', '');
+                });
+                recount();
+            }
+            // Colour swatches in the sidebar
+            const swatches = $$('.color-grid .color-circle', sidebar);
+            swatches.forEach(sw => sw.addEventListener('click', () => {
+                const on = !sw.classList.contains('ck-selected');
+                swatches.forEach(s => s.classList.remove('ck-selected'));
+                sw.classList.toggle('ck-selected', on);
+                selectedColor = on ? getComputedStyle(sw).backgroundColor : null;
+                applyColor();
+            }));
+            // Keep the count right after the existing category/size filters run
+            sidebar.addEventListener('click', e => {
+                if (e.target.closest('.category-list li, .size-box, .ph-arrows-clockwise')) setTimeout(recount, 0);
+            });
+            // Collapsible filter groups (chevrons)
+            $$('.filter-group', sidebar).forEach(group => {
+                const title = $('.filter-group-title', group);
+                if (!title) return;
+                title.addEventListener('click', e => {
+                    if (e.target.closest('.ph-arrows-clockwise')) return;
+                    group.classList.toggle('ck-collapsed');
+                });
+            });
+            // Sliders icon resets every filter
+            const sliders = $('.filter-header .fa-sliders', sidebar);
+            if (sliders) {
+                sliders.title = 'Reset all filters';
+                sliders.addEventListener('click', () => {
+                    const firstCat = $('.category-list li', sidebar);
+                    if (firstCat) firstCat.click();
+                    const activeSize = $('.size-box.active', sidebar);
+                    if (activeSize) activeSize.click();
+                    swatches.forEach(s => s.classList.remove('ck-selected'));
+                    selectedColor = null;
+                    applyColor();
+                    ckToast('Filters cleared.');
+                });
+            }
+            // Sort: NEWEST -> PRICE LOW TO HIGH -> PRICE HIGH TO LOW
+            if (sortEl && /SORT/i.test(sortEl.textContent)) {
+                const modes = ['NEWEST', 'PRICE: LOW TO HIGH', 'PRICE: HIGH TO LOW'];
+                let mode = 0;
+                const icon = $('i', sortEl);
+                sortEl.addEventListener('click', () => {
+                    mode = (mode + 1) % modes.length;
+                    sortEl.firstChild.textContent = 'SORT BY: ' + modes[mode] + ' ';
+                    if (icon && icon.parentElement !== sortEl) sortEl.appendChild(icon);
+                    const price = c => parsePrice(($('.product-price', c) || {}).innerText);
+                    const cards = $$('.product-card', grid);
+                    cards.forEach((c, i) => { if (c.dataset.order === undefined) c.dataset.order = i; });
+                    cards.sort((a, b) => mode === 1 ? price(a) - price(b) : mode === 2 ? price(b) - price(a) : a.dataset.order - b.dataset.order)
+                        .forEach(c => grid.appendChild(c));
+                });
+            }
+            recount();
+        });
+
+        // Shop page filter titles collapse too
+        $$('#page-shop .filter-section').forEach(sec => {
+            const t = $('.filter-title', sec);
+            if (t) t.addEventListener('click', e => { if (!e.target.closest('.ph-arrows-clockwise')) sec.classList.toggle('ck-collapsed'); });
+        });
+    });
+
+    // ---------------------------------------------------------------
+    // 9. Product page: gallery thumbnails, colour names, details accordion, video
+    // ---------------------------------------------------------------
+    const pdp = document.getElementById('page-product');
+    if (pdp) {
+        const mainImage = $('.main-image', pdp);
+        const thumbs = $$('.thumb-box', pdp);
+        thumbs.forEach(tb => tb.addEventListener('click', () => {
+            const img = $('img', tb);
+            if (!img || !mainImage) return;
+            thumbs.forEach(t => t.classList.remove('active'));
+            tb.classList.add('active');
+            mainImage.style.backgroundImage = "url('" + img.src + "')";
+        }));
+
+        const COLOR_NAMES = { 'rgb(17, 17, 17)': 'Jet Black', 'rgb(240, 240, 240)': 'Off White', 'rgb(85, 85, 85)': 'Charcoal', 'rgb(74, 69, 55)': 'Olive', 'rgb(92, 75, 55)': 'Coffee' };
+        $$('.color-grid .color-circle', pdp).forEach(c => c.addEventListener('click', () => {
+            const label = $('.color-title span', pdp);
+            if (label) label.textContent = COLOR_NAMES[getComputedStyle(c).backgroundColor] || 'Selected';
+        }));
+
+        const acc = $('.accordion', pdp);
+        if (acc) {
+            const head = $('.acc-header', acc);
+            const list = $('.acc-list', acc);
+            head.addEventListener('click', () => {
+                const closed = list.classList.toggle('ck-closed');
+                head.lastElementChild.textContent = closed ? '+' : '—';
+            });
+        }
+
+        const videoBtn = $('.video-btn', pdp);
+        if (videoBtn) videoBtn.addEventListener('click', () => {
+            const m = makeModal('ck-video-modal',
+                '<span class="ck-modal-close" onclick="ckCloseModal(\'ck-video-modal\')">✕</span>' +
+                '<video controls autoplay muted playsinline src="' + COVENKIN_PRODUCT_VIDEO + '"></video>');
+            const v = $('video', m);
+            v.addEventListener('error', () => { closeModal(m); ckToast('Product video coming soon.'); }, { once: true });
+            openModal(m);
+        });
+
+        // When a product is opened from Quick View, show its own image in the gallery and price on the button
+        const fullDetails = document.getElementById('qv-full-details');
+        if (fullDetails && typeof fullDetails.onclick === 'function') {
+            const baseDetails = fullDetails.onclick;
+            fullDetails.onclick = function (e) {
+                baseDetails.call(this, e);
+                const url = bgUrl(mainImage);
+                if (url && thumbs.length) {
+                    const firstImg = $('img', thumbs[0]);
+                    if (firstImg) firstImg.src = url;
+                    thumbs.forEach((t, i) => { t.classList.toggle('active', i === 0); if (i > 0) t.style.display = 'none'; });
+                }
+                const price = $('.price', pdp);
+                const cartBtn = document.getElementById('pdp-add-to-cart');
+                if (price && cartBtn) cartBtn.innerHTML = 'ADD TO CART &nbsp;→&nbsp; ' + price.innerText;
+                const label = $('.color-title span', pdp);
+                const firstColor = $('.color-grid .color-circle', pdp);
+                if (label && firstColor) {
+                    $$('.color-grid .color-circle', pdp).forEach((c, i) => c.classList.toggle('active', i === 0));
+                    label.textContent = 'Jet Black';
+                }
+            };
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // 10. Intimate page: the round slider knob toggles / drags between MEN and WOMEN
+    // ---------------------------------------------------------------
+    const knob = $('#page-intimate .toggle-btn');
+    if (knob) {
+        let startX = null;
+        let current = null;
+        const set = g => { current = g; toggleGender(g); };
+        knob.addEventListener('pointerdown', e => { startX = e.clientX; knob.setPointerCapture(e.pointerId); });
+        knob.addEventListener('pointerup', e => {
+            if (startX === null) return;
+            const dx = e.clientX - startX;
+            startX = null;
+            if (dx < -15) set('men');
+            else if (dx > 15) set('women');
+            else set(current === 'men' ? 'women' : 'men');
+        });
+        $$('#page-intimate .toggle-side').forEach(side => side.addEventListener('click', () => {
+            current = side.classList.contains('men') ? 'men' : 'women';
+        }));
+    }
+
+    // ---------------------------------------------------------------
+    // 11. Women's category pages: "SHOP ALL ..." scrolls to the products
+    // ---------------------------------------------------------------
+    $$('.page-container .hero .btn-primary').forEach(btn => btn.addEventListener('click', () => {
+        const page = btn.closest('.page-container');
+        const target = page && ($('.main-content', page) || $('.product-grid', page));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+
+    // ---------------------------------------------------------------
+    // 12. Checkout: validation and an order confirmation (no page reload)
+    // ---------------------------------------------------------------
+    const checkout = document.getElementById('page-checkout');
+    if (checkout) {
+        const fields = $$('main input', checkout);
+        const byPh = ph => fields.find(i => (i.placeholder || '').toLowerCase() === ph);
+        const card = byPh('card number'), exp = byPh('mm / yy'), cvv = byPh('cvv'), pin = byPh('pin code');
+        if (card) { card.inputMode = 'numeric'; card.maxLength = 23; card.addEventListener('input', () => { card.value = card.value.replace(/\D/g, '').slice(0, 19).replace(/(.{4})/g, '$1 ').trim(); }); }
+        if (exp) { exp.inputMode = 'numeric'; exp.maxLength = 7; exp.addEventListener('input', () => { const d = exp.value.replace(/\D/g, '').slice(0, 4); exp.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d; }); }
+        if (cvv) { cvv.inputMode = 'numeric'; cvv.maxLength = 4; cvv.addEventListener('input', () => { cvv.value = cvv.value.replace(/\D/g, ''); }); }
+        if (pin) { pin.inputMode = 'numeric'; pin.maxLength = 6; pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, ''); }); }
+
+        function validCheckout() {
+            let firstBad = null;
+            const check = (input, bad) => { if (input && flagInvalid(input, bad) && !firstBad) firstBad = input; };
+            fields.forEach(i => check(i, i.value.trim() === ''));
+            check(pin, pin && !/^\d{6}$/.test(pin.value));
+            check(card, card && !/^\d{12,19}$/.test(card.value.replace(/\s/g, '')));
+            if (exp) {
+                const m = exp.value.match(/^(\d{2}) \/ (\d{2})$/);
+                const month = m ? +m[1] : 0;
+                check(exp, !m || month < 1 || month > 12);
+            }
+            check(cvv, cvv && !/^\d{3,4}$/.test(cvv.value));
+            if (firstBad) { firstBad.focus(); ckToast('Please check the highlighted details.'); return false; }
+            return true;
+        }
+        function clearCart() {
+            const items = $('.cart-items');
+            if (items) items.innerHTML = '<div style="text-align:center; padding: 3rem 0; color: #888; font-size: 0.8rem; letter-spacing: 0.1rem;">YOUR CART IS CURRENTLY EMPTY</div>';
+            const sub = document.getElementById('cart-subtotal'); if (sub) sub.innerText = '₹0.00';
+            const cs = document.getElementById('cart-cross-sell'); if (cs) cs.style.display = 'none';
+            if (typeof updateCartBadge === 'function') updateCartBadge();
+        }
+        window.processOrder = function (e) {
+            const btn = e && e.target ? e.target.closest('button') : $('.checkout-btn', checkout);
+            if (!$$('.cart-items .cart-item').length) { ckToast('Your cart is empty.'); navigate('page-categories'); return; }
+            if (!validCheckout()) return;
+            const label = btn.innerText;
+            btn.innerText = 'PROCESSING...';
+            btn.style.pointerEvents = 'none';
+            setTimeout(() => {
+                const total = (document.getElementById('checkout-total-final') || {}).innerText || '';
+                const orderNo = 'CK' + Date.now().toString().slice(-6);
+                const firstName = (fields[0] && fields[0].value.trim()) || 'there';
+                const m = makeModal('ck-order-modal',
+                    '<div class="ck-modal-box">' +
+                    '<div style="font-size:0.7rem; letter-spacing:0.2em; color:#c9ad96; margin-bottom:1rem;">ORDER CONFIRMED</div>' +
+                    '<h2 style="font-family:\'Playfair Display\', serif; font-weight:400; font-size:2rem; margin-bottom:1rem;">Thank you, ' + escapeHtml(firstName) + '.</h2>' +
+                    '<p style="color:#a0a0a0; font-size:0.85rem; line-height:1.6; margin-bottom:0.5rem;">Your order <strong style="color:#fff;">#' + orderNo + '</strong> (' + escapeHtml(total) + ') has been placed.</p>' +
+                    '<p style="color:#666; font-size:0.75rem; line-height:1.6; margin-bottom:2rem;">A confirmation will be sent once payments go live. This is a front-end preview, so no payment was taken.</p>' +
+                    '<button class="checkout-btn" type="button" id="ck-continue">CONTINUE SHOPPING</button>' +
+                    '</div>');
+                $('#ck-continue', m).addEventListener('click', () => { closeModal(m); navigate('page-home'); });
+                clearCart();
+                fields.forEach(i => { i.value = ''; i.classList.remove('ck-invalid'); });
+                btn.innerText = label;
+                btn.style.pointerEvents = '';
+                openModal(m);
+            }, 1200);
+        };
+    }
+
+    // ---------------------------------------------------------------
+    // 13. Escape closes whatever is open
+    // ---------------------------------------------------------------
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        $$('.ck-modal.active').forEach(closeModal);
+        if (typeof closeLightbox === 'function' && $('#image-lightbox') && $('#image-lightbox').style.display === 'flex') closeLightbox();
+        const faq = document.getElementById('faq-modal');
+        if (faq && faq.classList.contains('active') && typeof closeFAQ === 'function') closeFAQ();
+        const exit = document.getElementById('exit-intent-modal');
+        if (exit && exit.classList.contains('active') && typeof closeExitIntent === 'function') closeExitIntent();
+        if (typeof closeAllOverlays === 'function') closeAllOverlays();
+    });
+})();
 </script>
 
 </body>
