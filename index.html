@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>COVENKIN — Minimal. Timeless. Unisex.</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#050505">
     <meta name="description" content="COVENKIN: minimal, timeless, unisex clothing for those who move different. Shop shirts, tees, hoodies, bottomwear, co-ord sets, intimates and couple's combos.">
     <meta property="og:title" content="COVENKIN — Minimal. Timeless. Unisex.">
     <meta property="og:description" content="Clothing for those who move different.">
-    <meta property="og:image" content="assets/og-image.png">
+    <meta property="og:image" content="assets/og-image.jpg">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     
@@ -3596,6 +3596,18 @@ navigate = function(targetPageId) {
             white-space: nowrap;
         }
         #page-home .hero h1 { letter-spacing: 0.06em; }
+
+        /* ---- COVENKIN logo mark (silver C + star) next to every wordmark ---- */
+        .logo, .foot-logo { display: inline-flex !important; align-items: center; gap: 0.55em; }
+        .logo::before, .foot-logo::before, .profile-header h2::before {
+            content: ''; display: inline-block; width: 0.95em; height: 1.6em; flex-shrink: 0;
+            background: url('assets/logo-mark.png') center / contain no-repeat;
+        }
+        .profile-header h2::before { display: block; width: 100%; height: 3.2rem; margin-bottom: 0.8rem; }
+        #page-home .hero-content h1::before {
+            content: ''; display: block; width: 3rem; height: 5rem; margin: 0.4rem 0 1rem;
+            background: url('assets/logo-mark.png') left center / contain no-repeat;
+        }
 
         /* Toast notifications */
         #ck-toast {
