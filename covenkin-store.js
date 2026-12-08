@@ -818,6 +818,7 @@ async function showAccount(tab) {
     <div class="profile-header" style="margin-bottom:1.2rem;"><h2>COVENKIN</h2><p>${name ? 'Hi ' + esc(name.split(' ')[0]) + '.' : 'Your account'} <span class="ck-acc-email">${esc((CK.profile && CK.profile.email) || '')}</span></p></div>
     <div class="ck-tabs"><button data-tab="orders">MY ORDERS</button><button data-tab="profile">PROFILE</button><button data-tab="wishlist">WISHLIST</button></div>
     <div id="ck-tab-body" class="ck-tab-body"></div>
+    ${CK.profile && CK.profile.role === 'admin' ? '<a class="ck-link-btn" href="admin.html" style="display:block;margin-top:1rem;">OPEN COMMAND CENTER</a>' : ''}
     <button class="ck-link-btn" id="acc-signout" type="button" style="margin-top:1rem;">SIGN OUT</button>`;
   $('#acc-signout').addEventListener('click', signOut);
   $$('.ck-tabs button', acc).forEach(b => b.addEventListener('click', () => renderTab(b.dataset.tab)));
@@ -1093,7 +1094,13 @@ function applySettings() {
   if (h) {
     const home = document.getElementById('page-home');
     const sub = $('.hero-subhead', home); if (sub && h.subhead) sub.textContent = h.subhead;
-    const t = $('.hero-content h1', home); if (t && h.title) t.textContent = h.title;
+    const t = $('.hero-content h1', home);
+    if (t && h.title) {
+      // Keep the logo C in front when the title starts with C (e.g. COVENKIN)
+      const title = String(h.title).trim();
+      t.setAttribute('aria-label', title);
+      t.innerHTML = /^c/i.test(title) ? '<img class="ck-hero-c" src="assets/logo-mark.png" alt="C">' + esc(title.slice(1)) : esc(title);
+    }
     const p = $('.hero-content p', home); if (p && h.tagline) p.innerHTML = esc(h.tagline).replace(/\n/g, '<br>');
     const b = $('.hero-content .btn', home); if (b && h.button_text) b.firstChild.textContent = h.button_text + ' ';
     const v = document.getElementById('hero-video');
