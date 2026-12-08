@@ -3604,10 +3604,9 @@ navigate = function(targetPageId) {
             background: url('assets/logo-mark.png') center / contain no-repeat;
         }
         .profile-header h2::before { display: block; width: 100%; height: 3.2rem; margin-bottom: 0.8rem; }
-        #page-home .hero-content h1::before {
-            content: ''; display: block; width: 3rem; height: 5rem; margin: 0.4rem 0 1rem;
-            background: url('assets/logo-mark.png') left center / contain no-repeat;
-        }
+        /* Hero title: the silver C mark stands in for the first letter */
+        #page-home .hero-content h1 { display: flex; align-items: center; }
+        #page-home .hero-content h1 .ck-hero-c { height: 1.38em; width: auto; margin: 0 0.1em 0 -0.06em; flex-shrink: 0; }
 
         /* Toast notifications */
         #ck-toast {
@@ -3962,7 +3961,7 @@ function toggleFAQ(clickedElement) {
 
                 <div class="hero-content">
                     <div class="hero-subhead">MINIMAL. TIMELESS. UNISEX.</div>
-                    <h1>COVENKIN</h1>
+                    <h1 aria-label="COVENKIN"><img class="ck-hero-c" src="assets/logo-mark.png" alt="C">OVENKIN</h1>
                     <p>CLOTHING FOR THOSE<br>WHO MOVE DIFFERENT.</p>
                     <a onclick="navigate('page-categories')" class="btn">EXPLORE COLLECTION <i class="ph-light ph-arrow-right"></i></a>
                 </div>
