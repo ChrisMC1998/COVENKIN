@@ -58,7 +58,7 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- The very first signed-in user to call this becomes the admin.
+-- The store owner's account (covenkin@gmail.com) becomes the first admin.
 -- After an admin exists it does nothing (admins promote others in the panel).
 create or replace function public.claim_first_admin()
 returns boolean
@@ -68,16 +68,19 @@ set search_path = ''
 as $$
 declare
   uid uuid := (select auth.uid());
+  em text;
 begin
   if uid is null then
     return false;
   end if;
   if exists (select 1 from public.profiles where role = 'admin') then
-    return (select role = 'admin' from public.profiles where id = uid);
+    return coalesce((select role = 'admin' from public.profiles where id = uid), false);
   end if;
-  insert into public.profiles (id, email)
-  select uid, (select email from auth.users where id = uid)
-  on conflict (id) do nothing;
+  select lower(email) into em from auth.users where id = uid;
+  if em is distinct from 'covenkin@gmail.com' then
+    return false;
+  end if;
+  insert into public.profiles (id, email) values (uid, em) on conflict (id) do nothing;
   update public.profiles set role = 'admin' where id = uid;
   return true;
 end;
@@ -428,9 +431,9 @@ revoke all on function public.place_order(jsonb, jsonb, text, text) from public;
 grant execute on function public.place_order(jsonb, jsonb, text, text) to anon, authenticated;
 revoke all on function public.check_discount(text, numeric) from public;
 grant execute on function public.check_discount(text, numeric) to anon, authenticated;
-revoke all on function public.claim_first_admin() from public;
+revoke all on function public.claim_first_admin() from public, anon;
 grant execute on function public.claim_first_admin() to authenticated;
-revoke all on function public.update_my_profile(text, text) from public;
+revoke all on function public.update_my_profile(text, text) from public, anon;
 grant execute on function public.update_my_profile(text, text) to authenticated;
 grant execute on function public.admin_exists() to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
