@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>COVENKIN — Command Center</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#050505">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #050505; --panel: #0b0b0b; --panel-2: #111; --line: #1f1f1f; --line-2: #2a2a2a;
+  --text: #f2f2f2; --muted: #8a8a8a; --accent: #c8ccd2; --danger: #ff5a5a; --ok: #4ccf8a; --warn: #e6b450;
+  --serif: 'Playfair Display', serif; --sans: 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; min-height: 100vh; }
+a { color: var(--accent); }
+button { font-family: inherit; }
+.hidden { display: none !important; }
+
+/* Login */
+#login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.login-box { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); padding: 3rem 2.5rem; }
+.wordmark::before { content: ''; display: block; height: 2.6rem; margin: 0 auto 0.7rem; background: url('assets/logo-mark.png') center / contain no-repeat; }
+aside.nav .wordmark::before { height: 2rem; background-position: left center; }
+.wordmark { font-family: var(--serif); letter-spacing: 0.32em; font-size: 1.5rem; text-align: center; }
+.login-sub { text-align: center; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.2em; margin: 0.6rem 0 2rem; text-transform: uppercase; }
+.login-note { color: var(--muted); font-size: 0.8rem; line-height: 1.5; margin-bottom: 1.2rem; text-align: center; }
+
+/* Forms */
+label.f { display: block; font-size: 0.7rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+.field { margin-bottom: 1rem; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=url], input[type=datetime-local], input[type=tel], select, textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--line-2); color: var(--text); padding: 0.7rem 0.8rem; font: inherit; outline: none; transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { min-height: 90px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+.check { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.85rem; margin-right: 1rem; }
+.check input { accent-color: var(--accent); width: 15px; height: 15px; }
+.btn { background: var(--text); color: #000; border: 1px solid var(--text); padding: 0.7rem 1.2rem; font-size: 0.72rem; letter-spacing: 0.14em; font-weight: 600; cursor: pointer; text-transform: uppercase; transition: opacity 0.2s, background 0.2s; white-space: nowrap; }
+.btn:hover { opacity: 0.85; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--line-2); }
+.btn.ghost:hover { border-color: var(--text); opacity: 1; }
+.btn.danger { background: transparent; color: var(--danger); border-color: #4a1f1f; }
+.btn.small { padding: 0.45rem 0.7rem; font-size: 0.65rem; }
+.btn.block { width: 100%; }
+.link-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.8rem; text-decoration: underline; }
+.link-btn:hover { color: var(--text); }
+.msg { font-size: 0.8rem; margin-top: 0.8rem; min-height: 1.1em; text-align: center; }
+.msg.err { color: var(--danger); } .msg.ok { color: var(--ok); }
+
+/* Layout */
+#app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+aside.nav { background: var(--panel); border-right: 1px solid var(--line); padding: 1.6rem 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+aside.nav .wordmark { font-size: 1.1rem; padding: 0 1.4rem; text-align: left; }
+aside.nav .tag { color: var(--accent); font-size: 0.62rem; letter-spacing: 0.25em; padding: 0.4rem 1.4rem 1.6rem; text-transform: uppercase; }
+.nav-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.72rem 1.4rem; color: var(--muted); cursor: pointer; font-size: 0.8rem; letter-spacing: 0.06em; border-left: 2px solid transparent; transition: 0.2s; user-select: none; }
+.nav-item:hover { color: var(--text); background: #0f0f0f; }
+.nav-item.active { color: var(--text); border-left-color: var(--accent); background: #101010; }
+.nav-item .count { margin-left: auto; background: var(--accent); color: #000; font-size: 0.62rem; padding: 1px 7px; border-radius: 10px; font-weight: 600; }
+.nav-foot { margin-top: auto; padding: 1rem 1.4rem 0; border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
+.nav-foot .who { word-break: break-all; margin-bottom: 0.7rem; }
+main.content { padding: 2rem 2.4rem 4rem; min-width: 0; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+.page-head h1 { font-family: var(--serif); font-weight: 400; font-size: 2rem; }
+.page-head p { color: var(--muted); font-size: 0.82rem; margin-top: 0.3rem; }
+.toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.toolbar input, .toolbar select { width: auto; min-width: 180px; padding: 0.55rem 0.7rem; }
+
+/* Cards & tables */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
+.stat { background: var(--panel); border: 1px solid var(--line); padding: 1.2rem 1.3rem; }
+.stat .k { font-size: 0.66rem; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+.stat .v { font-family: var(--serif); font-size: 1.8rem; margin-top: 0.5rem; }
+.stat .s { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); padding: 1.3rem; margin-bottom: 1.4rem; }
+.panel h3 { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 1rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+table { width: 100%; border-collapse: collapse; }
+.table-wrap { background: var(--panel); border: 1px solid var(--line); overflow-x: auto; }
+th { text-align: left; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 0.75rem 1rem; border-bottom: 1px solid #141414; vertical-align: middle; font-size: 0.84rem; }
+tr:last-child td { border-bottom: none; }
+tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
+.thumb { width: 42px; height: 52px; background: #161616 center/cover no-repeat; border: 1px solid var(--line); flex-shrink: 0; }
+.cell-prod { display: flex; align-items: center; gap: 0.8rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.75rem; }
+.pill { display: inline-block; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+.pill.ok { color: var(--ok); border-color: #1e4a33; } .pill.warn { color: var(--warn); border-color: #4a3d1e; } .pill.bad { color: var(--danger); border-color: #4a1f1f; } .pill.acc { color: var(--accent); border-color: #3a3d42; }
+.empty { padding: 3rem; text-align: center; color: var(--muted); }
+.actions { display: flex; gap: 0.4rem; justify-content: flex-end; }
+
+/* Drawer / modal */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 50; display: none; }
+.overlay.open { display: block; }
+.drawer { position: fixed; top: 0; right: 0; height: 100vh; width: min(720px, 100vw); background: var(--panel); border-left: 1px solid var(--line); z-index: 60; transform: translateX(100%); transition: transform 0.3s ease; display: flex; flex-direction: column; }
+.drawer.open { transform: translateX(0); }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 1.3rem 1.6rem; border-bottom: 1px solid var(--line); }
+.drawer-head h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; }
+.drawer-body { padding: 1.6rem; overflow-y: auto; flex: 1; }
+.drawer-foot { padding: 1rem 1.6rem; border-top: 1px solid var(--line); display: flex; gap: 0.6rem; justify-content: flex-end; }
+.x { background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; }
+.x:hover { color: var(--text); }
+.section-label { font-size: 0.66rem; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase; margin: 1.4rem 0 0.8rem; }
+.section-label:first-child { margin-top: 0; }
+
+/* Images */
+.img-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.img-tile { width: 92px; height: 115px; background: #161616 center/cover no-repeat; border: 1px solid var(--line-2); position: relative; }
+.img-tile .rm { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.75); color: #fff; border: none; width: 22px; height: 22px; cursor: pointer; }
+.img-tile .mv { position: absolute; bottom: 3px; left: 3px; background: rgba(0,0,0,0.75); color: #fff; border: none; font-size: 0.6rem; padding: 2px 5px; cursor: pointer; }
+.img-tile.main::after { content: 'MAIN'; position: absolute; bottom: 3px; right: 3px; background: var(--accent); color: #000; font-size: 0.55rem; padding: 1px 4px; font-weight: 600; }
+.upload-tile { width: 92px; height: 115px; border: 1px dashed var(--line-2); display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 0.7rem; cursor: pointer; padding: 0.4rem; }
+.upload-tile:hover { border-color: var(--accent); color: var(--text); }
+
+/* Colour & stock editors */
+.color-row, .kv-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.color-row input[type=color] { width: 42px; height: 38px; padding: 2px; background: var(--bg); border: 1px solid var(--line-2); cursor: pointer; }
+.stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 0.6rem; }
+.stock-grid .cell label { font-size: 0.7rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.chip { border: 1px solid var(--line-2); padding: 0.3rem 0.6rem; font-size: 0.75rem; display: inline-flex; gap: 0.4rem; align-items: center; }
+.chip button { background: none; border: none; color: var(--muted); cursor: pointer; }
+
+/* Order detail */
+.order-items .it { display: flex; gap: 0.8rem; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.order-items .it:last-child { border-bottom: none; }
+.totals div { display: flex; justify-content: space-between; padding: 0.3rem 0; font-size: 0.85rem; }
+.totals .grand { font-weight: 600; font-size: 1rem; border-top: 1px solid var(--line); margin-top: 0.4rem; padding-top: 0.6rem; }
+
+/* Toast */
+#toast { position: fixed; bottom: 26px; left: 50%; transform: translate(-50%, 20px); background: var(--text); color: #000; padding: 0.75rem 1.3rem; font-size: 0.8rem; opacity: 0; transition: 0.25s; z-index: 100; pointer-events: none; max-width: 90vw; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.err { background: var(--danger); color: #fff; }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding-top: 10px; }
+.bars .b { flex: 1; background: #2a2622; position: relative; min-height: 2px; }
+.bars .b:hover { background: var(--accent); }
+.bars .b span { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 0.58rem; color: var(--muted); white-space: nowrap; }
+.bars .b em { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 0.6rem; color: var(--text); font-style: normal; opacity: 0; white-space: nowrap; }
+.bars .b:hover em { opacity: 1; }
+
+.setup-banner { background: #14100c; border: 1px solid #3a2f25; padding: 1.2rem 1.4rem; margin-bottom: 1.4rem; font-size: 0.85rem; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  #app { grid-template-columns: 1fr; }
+  aside.nav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 0.8rem; }
+  aside.nav .tag, .nav-foot { display: none; }
+  .nav-item { padding: 0.5rem 0.7rem; border-left: none; }
+  main.content { padding: 1.2rem; }
+  .row, .row-3, .grid-2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login-screen" class="hidden">
+  <div class="login-box">
+    <div class="wordmark">COVENKIN</div>
+    <div class="login-sub">Command Center</div>
+    <div id="setup-note" class="login-note hidden">No admin exists yet. Create the owner account below. It becomes the store admin.</div>
+    <div class="field"><label class="f" for="login-email">Email</label><input type="email" id="login-email" autocomplete="username"></div>
+    <div class="field"><label class="f" for="login-pass">Password</label><input type="password" id="login-pass" autocomplete="current-password"></div>
+    <button class="btn block" id="login-btn">Sign in</button>
+    <div style="display:flex; justify-content:space-between; margin-top:1rem;">
+      <button class="link-btn" id="forgot-btn">Forgot password?</button>
+      <button class="link-btn hidden" id="create-owner-btn">Create owner account</button>
+    </div>
+    <div class="msg" id="login-msg"></div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <aside class="nav">
+    <div class="wordmark">COVENKIN</div>
+    <div class="tag">Command Center</div>
+    <div class="nav-item" data-view="dashboard">Dashboard</div>
+    <div class="nav-item" data-view="orders">Orders <span class="count hidden" id="nav-new-orders"></span></div>
+    <div class="nav-item" data-view="products">Products</div>
+    <div class="nav-item" data-view="categories">Categories</div>
+    <div class="nav-item" data-view="discounts">Discounts</div>
+    <div class="nav-item" data-view="customers">Customers &amp; Admins</div>
+    <div class="nav-item" data-view="messages">Messages <span class="count hidden" id="nav-new-msgs"></span></div>
+    <div class="nav-item" data-view="subscribers">Subscribers</div>
+    <div class="nav-item" data-view="settings">Site Settings</div>
+    <div class="nav-foot">
+      <div class="who" id="who"></div>
+      <a href="index.html" target="_blank" style="display:block; margin-bottom:0.6rem;">View store ↗</a>
+      <button class="btn ghost small" id="logout-btn">Sign out</button>
+    </div>
+  </aside>
+  <main class="content" id="view"></main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head"><h2 id="drawer-title"></h2><button class="x" id="drawer-close" aria-label="Close">✕</button></div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot" id="drawer-foot"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+// =====================================================================
+// Setup
+// =====================================================================
+const CFG = window.COVENKIN_CONFIG || {};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmtDate = d => d ? new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+const slugify = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const imgUrl = p => !p ? '' : /^https?:|^data:/.test(p) ? p : p; // relative paths resolve against the site
+function toast(m, isErr) {
+  const t = $('#toast'); t.textContent = m; t.className = isErr ? 'show err' : 'show';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = '', 3200);
+}
+
+if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) {
+  document.body.innerHTML = '<div style="padding:3rem; font-family:Inter, sans-serif; color:#eee; background:#050505; min-height:100vh;">' +
+    '<h2 style="font-family:Playfair Display, serif; font-weight:400;">Backend not connected</h2>' +
+    '<p style="color:#888; margin-top:1rem;">config.js is missing the Supabase URL/key, or the Supabase library could not load. Check your internet connection and config.js.</p></div>';
+  return;
+}
+const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+const BUCKET = 'product-images';
+const ORDER_STATUSES = ['placed', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];
+const PAY_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
+const DEFAULT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const statusPill = s => {
+  const cls = { delivered: 'ok', shipped: 'acc', packed: 'acc', confirmed: 'acc', placed: 'warn', cancelled: 'bad', returned: 'bad', paid: 'ok', pending: 'warn', failed: 'bad', refunded: 'bad', new: 'warn', read: '', replied: 'ok', archived: '' }[s] || '';
+  return '<span class="pill ' + cls + '">' + esc(s) + '</span>';
+};
+async function q(promise, okMsg) {
+  const { data, error, count } = await promise;
+  if (error) { toast(error.message || 'Something went wrong', true); throw error; }
+  if (okMsg) toast(okMsg);
+  return count !== undefined && count !== null ? { data, count } : data;
+}
+
+// =====================================================================
+// Auth
+// =====================================================================
+let me = null;
+async function refreshAdminExists() {
+  const { data } = await sb.rpc('admin_exists');
+  const none = data === false;
+  $('#setup-note').classList.toggle('hidden', !none);
+  $('#create-owner-btn').classList.toggle('hidden', !none);
+}
+function loginMsg(t, ok) { const m = $('#login-msg'); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+async function enter(session) {
+  if (!session) { showLogin(); return; }
+  // On a fresh install, the first account to sign in becomes the admin
+  await sb.rpc('claim_first_admin');
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) {
+    await sb.auth.signOut();
+    showLogin();
+    loginMsg('This account does not have admin access.');
+    return;
+  }
+  me = session.user;
+  $('#who').textContent = me.email;
+  $('#login-screen').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  go(location.hash.replace('#', '') || 'dashboard');
+  refreshBadges();
+}
+function showLogin() {
+  $('#app').classList.add('hidden');
+  $('#login-screen').classList.remove('hidden');
+  refreshAdminExists();
+}
+$('#login-btn').addEventListener('click', async () => {
+  const email = $('#login-email').value.trim(), password = $('#login-pass').value;
+  if (!email || !password) return loginMsg('Enter your email and password.');
+  $('#login-btn').disabled = true; loginMsg('');
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  $('#login-btn').disabled = false;
+  if (error) return loginMsg(error.message === 'Email not confirmed' ? 'Please confirm your email first (check your inbox), then sign in.' : error.message);
+  enter(data.session);
+});
+$('#login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#login-btn').click(); });
+$('#create-owner-btn').addEventListener('click', async () => {
+  const email = $('#login-email').value.trim(), password = $('#login-pass').value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return loginMsg('Enter a valid email.');
+  if (password.length < 8) return loginMsg('Use a password of at least 8 characters.');
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: 'Owner' }, emailRedirectTo: location.href.split('#')[0] } });
+  if (error) return loginMsg(error.message);
+  if (data.session) return enter(data.session);
+  loginMsg('Account created. Open the confirmation email we just sent, then come back and sign in.', true);
+});
+$('#forgot-btn').addEventListener('click', async () => {
+  const email = $('#login-email').value.trim();
+  if (!email) return loginMsg('Type your email above first.');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+  if (error) return loginMsg(error.message);
+  loginMsg('Password reset email sent.', true);
+});
+$('#logout-btn').addEventListener('click', async () => { await sb.auth.signOut(); location.hash = ''; showLogin(); });
+
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    const pw = prompt('Enter a new password (at least 8 characters):');
+    if (pw && pw.length >= 8) {
+      const { error } = await sb.auth.updateUser({ password: pw });
+      toast(error ? error.message : 'Password updated.', !!error);
+    }
+  }
+});
+sb.auth.getSession().then(({ data }) => enter(data.session));
+
+// =====================================================================
+// Router
+// =====================================================================
+const views = {};
+let current = null;
+function go(name) {
+  if (!views[name]) name = 'dashboard';
+  current = name;
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === name));
+  $('#view').innerHTML = '<div class="empty">Loading…</div>';
+  views[name]().catch(err => { console.error(err); $('#view').innerHTML = '<div class="empty">Could not load this page: ' + esc(err.message || err) + '</div>'; });
+}
+$$('.nav-item').forEach(n => n.addEventListener('click', () => go(n.dataset.view)));
+window.addEventListener('hashchange', () => { if (me) go(location.hash.replace('#', '')); });
+async function refreshBadges() {
+  const [o, m] = await Promise.all([
+    sb.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'placed'),
+    sb.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'new')
+  ]);
+  const setB = (id, n) => { const el = $(id); el.textContent = n; el.classList.toggle('hidden', !n); };
+  setB('#nav-new-orders', o.count || 0); setB('#nav-new-msgs', m.count || 0);
+}
+
+// Drawer
+function openDrawer(title, bodyHtml, footHtml) {
+  $('#drawer-title').textContent = title;
+  $('#drawer-body').innerHTML = bodyHtml;
+  $('#drawer-foot').innerHTML = footHtml || '';
+  $('#drawer').classList.add('open'); $('#overlay').classList.add('open');
+  $('#drawer-body').scrollTop = 0;
+}
+function closeDrawer() { $('#drawer').classList.remove('open'); $('#overlay').classList.remove('open'); }
+$('#drawer-close').addEventListener('click', closeDrawer);
+$('#overlay').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// Uploads
+async function uploadFile(file, folder) {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const { error } = await sb.storage.from(BUCKET).upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type });
+  if (error) { toast('Upload failed: ' + error.message, true); throw error; }
+  return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+function csvDownload(name, rows) {
+  if (!rows.length) return toast('Nothing to export.');
+  const cols = Object.keys(rows[0]);
+  const csv = [cols.join(',')].concat(rows.map(r => cols.map(c => '"' + String(r[c] == null ? '' : typeof r[c] === 'object' ? JSON.stringify(r[c]) : r[c]).replace(/"/g, '""') + '"').join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = name; a.click();
+}
+
+// =====================================================================
+// DASHBOARD
+// =====================================================================
+views.dashboard = async function () {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const [orders, products, customers, msgs] = await Promise.all([
+    q(sb.from('orders').select('id, order_number, customer_name, total, status, payment_status, created_at').gte('created_at', since).order('created_at', { ascending: false })),
+    q(sb.from('products').select('id, title, stock, is_active, images')),
+    q(sb.from('profiles').select('id', { count: 'exact', head: true })),
+    q(sb.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'new'))
+  ]);
+  const live = orders.filter(o => !['cancelled', 'returned'].includes(o.status));
+  const revenue = live.reduce((s, o) => s + Number(o.total), 0);
+  const pending = orders.filter(o => o.status === 'placed').length;
+  const lowStock = products.filter(p => p.is_active && Object.values(p.stock || {}).some(v => Number(v) <= 3));
+  const noImage = products.filter(p => p.is_active && !(p.images || []).length);
+  // last 14 days revenue bars
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (13 - i)); return d; });
+  const perDay = days.map(d => live.filter(o => { const t = new Date(o.created_at); return t >= d && t < new Date(d.getTime() + 864e5); }).reduce((s, o) => s + Number(o.total), 0));
+  const max = Math.max(1, ...perDay);
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Dashboard</h1><p>The last 30 days at a glance.</p></div>
+      <div><button class="btn" onclick="location.hash='products'; ">+ Add product</button></div></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Revenue (30d)</div><div class="v">${money(revenue)}</div><div class="s">${live.length} orders</div></div>
+      <div class="stat"><div class="k">To fulfil</div><div class="v">${pending}</div><div class="s">new orders waiting</div></div>
+      <div class="stat"><div class="k">Products live</div><div class="v">${products.filter(p => p.is_active).length}</div><div class="s">${products.length} total</div></div>
+      <div class="stat"><div class="k">Customers</div><div class="v">${customers.count || 0}</div><div class="s">${msgs.count || 0} unread messages</div></div>
+    </div>
+    <div class="panel"><h3>Revenue, last 14 days</h3>
+      <div class="bars">${perDay.map((v, i) => `<div class="b" style="height:${Math.max(2, v / max * 100)}%"><em>${money(v)}</em><span>${days[i].getDate()}/${days[i].getMonth() + 1}</span></div>`).join('')}</div>
+      <div style="height:18px"></div></div>
+    <div class="grid-2">
+      <div class="panel"><h3>Recent orders</h3>${orders.length ? `<table><tbody>${orders.slice(0, 8).map(o => `
+        <tr class="clickable" data-order="${o.id}"><td>#${esc(o.order_number)}</td><td>${esc(o.customer_name)}</td><td>${money(o.total)}</td><td>${statusPill(o.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No orders yet.</div>'}</div>
+      <div class="panel"><h3>Needs attention</h3>
+        ${lowStock.length ? `<div class="small muted" style="margin-bottom:0.5rem;">Low stock (3 or fewer in a size)</div>${lowStock.slice(0, 8).map(p => `<div style="padding:0.35rem 0;"><a href="#products" data-edit="${p.id}">${esc(p.title)}</a></div>`).join('')}` : ''}
+        ${noImage.length ? `<div class="small muted" style="margin:0.8rem 0 0.5rem;">Live products without photos: ${noImage.length}</div>${noImage.slice(0, 6).map(p => `<div style="padding:0.35rem 0;"><a href="#products" data-edit="${p.id}">${esc(p.title)}</a></div>`).join('')}` : ''}
+        ${!lowStock.length && !noImage.length ? '<div class="empty">All good.</div>' : ''}
+      </div>
+    </div>`;
+  $$('[data-order]').forEach(r => r.addEventListener('click', () => openOrder(r.dataset.order)));
+  $$('[data-edit]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go('products'); setTimeout(() => editProduct(a.dataset.edit), 300); }));
+};
+
+// =====================================================================
+// PRODUCTS
+// =====================================================================
+let catCache = [];
+async function loadCategories() {
+  catCache = await q(sb.from('categories').select('*').order('department').order('sort_order').order('name'));
+  return catCache;
+}
+const catName = id => (catCache.find(c => c.id === id) || {}).name || '—';
+const catLabel = c => (c.department ? c.department.toUpperCase() + ' · ' : '') + c.name;
+
+views.products = async function () {
+  await loadCategories();
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Products</h1><p>Add, edit, price, stock and photograph every piece in the store.</p></div>
+      <button class="btn" id="add-prod">+ Add product</button></div>
+    <div class="toolbar">
+      <input type="text" id="p-search" placeholder="Search products…">
+      <select id="p-cat"><option value="">All categories</option>${catCache.map(c => `<option value="${c.id}">${esc(catLabel(c))}</option>`).join('')}</select>
+      <select id="p-status"><option value="">Any status</option><option value="live">Live</option><option value="hidden">Hidden</option><option value="low">Low stock</option><option value="noimg">No photo</option></select>
+      <span class="muted small" id="p-count"></span>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody id="p-rows"></tbody></table></div>`;
+  $('#add-prod').addEventListener('click', () => editProduct(null));
+  let all = await q(sb.from('products').select('*').order('sort_order').order('created_at', { ascending: false }));
+  const render = () => {
+    const s = $('#p-search').value.toLowerCase(), c = $('#p-cat').value, st = $('#p-status').value;
+    const rows = all.filter(p => (!s || p.title.toLowerCase().includes(s)) && (!c || p.category_id === c) &&
+      (!st || (st === 'live' && p.is_active) || (st === 'hidden' && !p.is_active) ||
+        (st === 'low' && Object.values(p.stock || {}).some(v => Number(v) <= 3)) || (st === 'noimg' && !(p.images || []).length)));
+    $('#p-count').textContent = rows.length + ' of ' + all.length;
+    $('#p-rows').innerHTML = rows.length ? rows.map(p => {
+      const total = Object.values(p.stock || {}).reduce((a, b) => a + Number(b || 0), 0);
+      return `<tr class="clickable" data-id="${p.id}">
+        <td><div class="cell-prod"><div class="thumb" style="background-image:url('${esc(imgUrl((p.images || [])[0]))}')"></div><div><div>${esc(p.title)}</div><div class="muted small">${esc(p.subcategory || '')}${p.badge ? ' · ' + esc(p.badge) : ''}</div></div></div></td>
+        <td class="muted">${esc(catName(p.category_id))}</td>
+        <td>${money(p.price)}${p.compare_at_price ? ` <s class="muted small">${money(p.compare_at_price)}</s>` : ''}</td>
+        <td>${Object.keys(p.stock || {}).length ? total : '<span class="muted small">not tracked</span>'}</td>
+        <td>${p.is_active ? '<span class="pill ok">Live</span>' : '<span class="pill">Hidden</span>'}${p.is_featured ? ' <span class="pill acc">Featured</span>' : ''}</td>
+        <td><div class="actions"><button class="btn ghost small" data-toggle="${p.id}">${p.is_active ? 'Hide' : 'Show'}</button></div></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty">No products match.</td></tr>';
+    $$('#p-rows tr[data-id]').forEach(r => r.addEventListener('click', e => { if (!e.target.closest('button')) editProduct(r.dataset.id); }));
+    $$('#p-rows [data-toggle]').forEach(b => b.addEventListener('click', async () => {
+      const p = all.find(x => x.id === b.dataset.toggle);
+      await q(sb.from('products').update({ is_active: !p.is_active }).eq('id', p.id), p.is_active ? 'Hidden from the store.' : 'Now live in the store.');
+      p.is_active = !p.is_active; render();
+    }));
+  };
+  ['#p-search', '#p-cat', '#p-status'].forEach(s => $(s).addEventListener('input', render));
+  views.products.reload = async () => { all = await q(sb.from('products').select('*').order('sort_order').order('created_at', { ascending: false })); render(); };
+  render();
+};
+
+async function editProduct(id) {
+  if (!catCache.length) await loadCategories();
+  const p = id ? await q(sb.from('products').select('*').eq('id', id).single()) : {
+    title: '', slug: '', description: '', category_id: catCache[0] ? catCache[0].id : null, subcategory: '', price: '', compare_at_price: null,
+    badge: 'NEW', images: [], sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: [{ name: 'Jet Black', hex: '#111111' }], stock: {}, is_active: true, is_featured: false, sort_order: 0
+  };
+  let images = [...(p.images || [])];
+  let colors = JSON.parse(JSON.stringify(p.colors || []));
+  const trackStock = Object.keys(p.stock || {}).length > 0 || !id;
+  openDrawer(id ? 'Edit product' : 'New product', `
+    <div class="section-label">Basics</div>
+    <div class="field"><label class="f">Title</label><input type="text" id="pf-title" value="${esc(p.title)}"></div>
+    <div class="field"><label class="f">Description</label><textarea id="pf-desc">${esc(p.description || '')}</textarea></div>
+    <div class="row">
+      <div class="field"><label class="f">Category</label><select id="pf-cat">${catCache.map(c => `<option value="${c.id}" ${c.id === p.category_id ? 'selected' : ''}>${esc(catLabel(c))}</option>`).join('')}</select></div>
+      <div class="field"><label class="f">Sub-category (filter)</label><select id="pf-sub"></select></div>
+    </div>
+    <div class="row-3">
+      <div class="field"><label class="f">Price (₹)</label><input type="number" min="0" step="1" id="pf-price" value="${p.price === '' ? '' : Number(p.price)}"></div>
+      <div class="field"><label class="f">Compare-at price (₹)</label><input type="number" min="0" step="1" id="pf-compare" value="${p.compare_at_price ? Number(p.compare_at_price) : ''}" placeholder="optional"></div>
+      <div class="field"><label class="f">Badge</label><input type="text" id="pf-badge" value="${esc(p.badge || '')}" placeholder="NEW, BESTSELLER…"></div>
+    </div>
+    <div class="section-label">Photos</div>
+    <div class="img-grid" id="pf-imgs"></div>
+    <input type="file" id="pf-file" accept="image/*" multiple class="hidden">
+    <div class="section-label">Colours</div>
+    <div id="pf-colors"></div>
+    <button class="btn ghost small" id="pf-add-color" type="button">+ Add colour</button>
+    <div class="section-label">Sizes &amp; stock</div>
+    <div style="margin-bottom:0.8rem;">${DEFAULT_SIZES.concat((p.sizes || []).filter(s => !DEFAULT_SIZES.includes(s))).map(s => `<label class="check"><input type="checkbox" class="pf-size" value="${esc(s)}" ${(p.sizes || []).includes(s) ? 'checked' : ''}> ${esc(s)}</label>`).join('')}</div>
+    <label class="check" style="margin-bottom:0.8rem;"><input type="checkbox" id="pf-track" ${trackStock ? 'checked' : ''}> Track stock per size</label>
+    <div class="stock-grid" id="pf-stock"></div>
+    <div class="section-label">Visibility</div>
+    <label class="check"><input type="checkbox" id="pf-active" ${p.is_active ? 'checked' : ''}> Live in store</label>
+    <label class="check"><input type="checkbox" id="pf-featured" ${p.is_featured ? 'checked' : ''}> Featured</label>
+    <div class="row" style="margin-top:1rem;">
+      <div class="field"><label class="f">URL slug</label><input type="text" id="pf-slug" value="${esc(p.slug)}" placeholder="auto from title"></div>
+      <div class="field"><label class="f">Sort order (lower shows first)</label><input type="number" id="pf-sort" value="${Number(p.sort_order || 0)}"></div>
+    </div>`,
+    `${id ? '<button class="btn danger" id="pf-del" style="margin-right:auto;">Delete</button><button class="btn ghost" id="pf-dup">Duplicate</button>' : ''}
+     <button class="btn ghost" id="pf-cancel">Cancel</button><button class="btn" id="pf-save">${id ? 'Save changes' : 'Create product'}</button>`);
+
+  const fillSubs = () => {
+    const c = catCache.find(x => x.id === $('#pf-cat').value);
+    const subs = c ? c.subcategories || [] : [];
+    $('#pf-sub').innerHTML = '<option value="">— none —</option>' + subs.map(s => `<option ${s === p.subcategory ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  };
+  fillSubs(); $('#pf-cat').addEventListener('change', fillSubs);
+
+  const renderImgs = () => {
+    $('#pf-imgs').innerHTML = images.map((u, i) => `<div class="img-tile ${i === 0 ? 'main' : ''}" style="background-image:url('${esc(imgUrl(u))}')">
+      <button class="rm" data-rm="${i}" title="Remove">✕</button>${i > 0 ? `<button class="mv" data-main="${i}">Make main</button>` : ''}</div>`).join('') +
+      `<div class="upload-tile" id="pf-upload">+ Upload photos</div>`;
+    $$('[data-rm]').forEach(b => b.addEventListener('click', () => { images.splice(+b.dataset.rm, 1); renderImgs(); }));
+    $$('[data-main]').forEach(b => b.addEventListener('click', () => { const [x] = images.splice(+b.dataset.main, 1); images.unshift(x); renderImgs(); }));
+    $('#pf-upload').addEventListener('click', () => $('#pf-file').click());
+  };
+  renderImgs();
+  $('#pf-file').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    $('#pf-upload').textContent = 'Uploading…';
+    for (const f of files) {
+      if (f.size > 8 * 1024 * 1024) { toast(f.name + ' is over 8 MB. Please compress it.', true); continue; }
+      try { images.push(await uploadFile(f, 'products')); } catch (err) { /* toast already shown */ }
+    }
+    e.target.value = '';
+    renderImgs();
+  });
+
+  const renderColors = () => {
+    $('#pf-colors').innerHTML = colors.map((c, i) => `<div class="color-row">
+      <input type="color" data-ci="${i}" value="${/^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : '#111111'}">
+      <input type="text" data-cn="${i}" value="${esc(c.name)}" placeholder="Colour name">
+      <button class="btn ghost small" data-cr="${i}" type="button">Remove</button></div>`).join('') || '<div class="muted small" style="margin-bottom:0.6rem;">No colours yet.</div>';
+    $$('[data-ci]').forEach(el => el.addEventListener('input', () => colors[+el.dataset.ci].hex = el.value));
+    $$('[data-cn]').forEach(el => el.addEventListener('input', () => colors[+el.dataset.cn].name = el.value));
+    $$('[data-cr]').forEach(el => el.addEventListener('click', () => { colors.splice(+el.dataset.cr, 1); renderColors(); }));
+  };
+  renderColors();
+  $('#pf-add-color').addEventListener('click', () => { colors.push({ name: '', hex: '#cccccc' }); renderColors(); });
+
+  const renderStock = () => {
+    const sizes = $$('.pf-size').filter(c => c.checked).map(c => c.value);
+    const track = $('#pf-track').checked;
+    const prev = {}; $$('#pf-stock input').forEach(i => prev[i.dataset.size] = i.value);
+    $('#pf-stock').innerHTML = track ? sizes.map(s => `<div class="cell"><label>${esc(s)}</label><input type="number" min="0" data-size="${esc(s)}" value="${prev[s] !== undefined ? prev[s] : (p.stock && p.stock[s] !== undefined ? p.stock[s] : 10)}"></div>`).join('') : '<div class="muted small">Stock is not tracked. Every selected size can always be ordered.</div>';
+  };
+  renderStock();
+  $$('.pf-size').forEach(c => c.addEventListener('change', renderStock));
+  $('#pf-track').addEventListener('change', renderStock);
+  $('#pf-title').addEventListener('input', () => { if (!id && !$('#pf-slug').dataset.touched) $('#pf-slug').value = slugify($('#pf-title').value); });
+  $('#pf-slug').addEventListener('input', () => $('#pf-slug').dataset.touched = '1');
+  $('#pf-cancel').addEventListener('click', closeDrawer);
+
+  const collect = () => {
+    const title = $('#pf-title').value.trim();
+    const price = Number($('#pf-price').value);
+    if (!title) { toast('Add a title.', true); return null; }
+    if (!(price >= 0) || $('#pf-price').value === '') { toast('Add a price.', true); return null; }
+    const sizes = $$('.pf-size').filter(c => c.checked).map(c => c.value);
+    const stock = {};
+    if ($('#pf-track').checked) $$('#pf-stock input').forEach(i => stock[i.dataset.size] = Math.max(0, parseInt(i.value || '0', 10)));
+    return {
+      title, slug: slugify($('#pf-slug').value || title), description: $('#pf-desc').value.trim() || null,
+      category_id: $('#pf-cat').value || null, subcategory: $('#pf-sub').value || null,
+      price, compare_at_price: $('#pf-compare').value ? Number($('#pf-compare').value) : null,
+      badge: $('#pf-badge').value.trim().toUpperCase() || null, images, sizes,
+      colors: colors.filter(c => c.name.trim()).map(c => ({ name: c.name.trim(), hex: c.hex })),
+      stock, is_active: $('#pf-active').checked, is_featured: $('#pf-featured').checked, sort_order: parseInt($('#pf-sort').value || '0', 10)
+    };
+  };
+  $('#pf-save').addEventListener('click', async () => {
+    const row = collect(); if (!row) return;
+    $('#pf-save').disabled = true;
+    try {
+      if (id) await q(sb.from('products').update(row).eq('id', id), 'Product saved.');
+      else {
+        const clash = await q(sb.from('products').select('id').eq('slug', row.slug));
+        if (clash.length) row.slug = row.slug + '-' + Date.now().toString(36).slice(-4);
+        await q(sb.from('products').insert(row), 'Product created.');
+      }
+      closeDrawer();
+      if (views.products.reload && current === 'products') views.products.reload(); else go('products');
+    } finally { const b = $('#pf-save'); if (b) b.disabled = false; }
+  });
+  if (id) {
+    $('#pf-del').addEventListener('click', async () => {
+      if (!confirm('Delete "' + p.title + '" permanently? Past orders keep their copy of it.')) return;
+      await q(sb.from('products').delete().eq('id', id), 'Product deleted.');
+      closeDrawer(); views.products.reload && views.products.reload();
+    });
+    $('#pf-dup').addEventListener('click', async () => {
+      const row = collect(); if (!row) return;
+      row.title += ' (copy)'; row.slug = row.slug + '-copy-' + Date.now().toString(36).slice(-4); row.is_active = false;
+      await q(sb.from('products').insert(row), 'Duplicated as a hidden draft.');
+      closeDrawer(); views.products.reload && views.products.reload();
+    });
+  }
+}
+
+// =====================================================================
+// CATEGORIES
+// =====================================================================
+views.categories = async function () {
+  await loadCategories();
+  const counts = {};
+  (await q(sb.from('products').select('category_id'))).forEach(p => counts[p.category_id] = (counts[p.category_id] || 0) + 1);
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Categories</h1><p>Each category is a page in the store. Sub-categories are the filters in its sidebar.</p></div>
+      <button class="btn" id="add-cat">+ Add category</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Department</th><th>Store page</th><th>Filters</th><th>Products</th><th>Status</th></tr></thead><tbody>
+    ${catCache.map(c => `<tr class="clickable" data-id="${c.id}"><td>${esc(c.name)}</td><td class="muted">${esc(c.department)}</td><td class="muted small">#page-${esc(c.slug)}</td>
+      <td class="muted small">${esc((c.subcategories || []).join(', '))}</td><td>${counts[c.id] || 0}</td><td>${c.is_active ? '<span class="pill ok">Live</span>' : '<span class="pill">Hidden</span>'}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No categories yet.</td></tr>'}
+    </tbody></table></div>`;
+  $('#add-cat').addEventListener('click', () => editCategory(null));
+  $$('tr[data-id]').forEach(r => r.addEventListener('click', () => editCategory(r.dataset.id)));
+};
+function editCategory(id) {
+  const c = id ? catCache.find(x => x.id === id) : { name: '', slug: '', department: 'men', subcategories: [], description: '', image_url: '', sort_order: 0, is_active: true };
+  let subs = [...(c.subcategories || [])];
+  let image = c.image_url || '';
+  openDrawer(id ? 'Edit category' : 'New category', `
+    <div class="row"><div class="field"><label class="f">Name</label><input type="text" id="cf-name" value="${esc(c.name)}"></div>
+      <div class="field"><label class="f">Department</label><select id="cf-dept">${['men', 'women', 'intimate', 'combos', 'unisex'].map(d => `<option ${d === c.department ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div>
+    <div class="row"><div class="field"><label class="f">Store page id (slug)</label><input type="text" id="cf-slug" value="${esc(c.slug)}" placeholder="e.g. men-shirts"></div>
+      <div class="field"><label class="f">Sort order</label><input type="number" id="cf-sort" value="${Number(c.sort_order || 0)}"></div></div>
+    <div class="muted small" style="margin:-0.4rem 0 1rem;">Products in this category appear on the store page with id <b>page-&lt;slug&gt;</b>, e.g. page-men-shirts.</div>
+    <div class="field"><label class="f">Description</label><textarea id="cf-desc">${esc(c.description || '')}</textarea></div>
+    <div class="section-label">Sidebar filters (sub-categories)</div>
+    <div class="chips" id="cf-subs"></div>
+    <div class="kv-row"><input type="text" id="cf-sub-new" placeholder="e.g. Linen Shirts"><button class="btn ghost small" id="cf-sub-add" type="button">Add</button></div>
+    <div class="section-label">Cover image</div>
+    <div class="img-grid" id="cf-img"></div><input type="file" id="cf-file" accept="image/*" class="hidden">
+    <div class="section-label">Visibility</div>
+    <label class="check"><input type="checkbox" id="cf-active" ${c.is_active ? 'checked' : ''}> Live in store</label>`,
+    `${id ? '<button class="btn danger" id="cf-del" style="margin-right:auto;">Delete</button>' : ''}<button class="btn ghost" onclick="document.getElementById('drawer-close').click()">Cancel</button><button class="btn" id="cf-save">Save</button>`);
+  const renderSubs = () => {
+    $('#cf-subs').innerHTML = subs.map((s, i) => `<span class="chip">${esc(s)}<button data-i="${i}">✕</button></span>`).join('') || '<span class="muted small">None yet.</span>';
+    $$('#cf-subs button').forEach(b => b.addEventListener('click', () => { subs.splice(+b.dataset.i, 1); renderSubs(); }));
+  };
+  const renderImg = () => {
+    $('#cf-img').innerHTML = (image ? `<div class="img-tile" style="background-image:url('${esc(image)}')"><button class="rm" id="cf-rm">✕</button></div>` : '') + '<div class="upload-tile" id="cf-up">' + (image ? 'Replace' : '+ Upload') + '</div>';
+    if (image) $('#cf-rm').addEventListener('click', () => { image = ''; renderImg(); });
+    $('#cf-up').addEventListener('click', () => $('#cf-file').click());
+  };
+  renderSubs(); renderImg();
+  const addSub = () => { const v = $('#cf-sub-new').value.trim(); if (v && !subs.includes(v)) subs.push(v); $('#cf-sub-new').value = ''; renderSubs(); };
+  $('#cf-sub-add').addEventListener('click', addSub);
+  $('#cf-sub-new').addEventListener('keydown', e => { if (e.key === 'Enter') addSub(); });
+  $('#cf-file').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { image = await uploadFile(f, 'categories'); renderImg(); } });
+  $('#cf-name').addEventListener('input', () => { if (!id && !$('#cf-slug').dataset.t) $('#cf-slug').value = slugify($('#cf-dept').value + '-' + $('#cf-name').value); });
+  $('#cf-slug').addEventListener('input', () => $('#cf-slug').dataset.t = '1');
+  $('#cf-save').addEventListener('click', async () => {
+    const row = { name: $('#cf-name').value.trim(), department: $('#cf-dept').value, slug: slugify($('#cf-slug').value), sort_order: parseInt($('#cf-sort').value || '0', 10),
+      description: $('#cf-desc').value.trim() || null, subcategories: subs, image_url: image || null, is_active: $('#cf-active').checked };
+    if (!row.name || !row.slug) return toast('Name and slug are required.', true);
+    if (id) await q(sb.from('categories').update(row).eq('id', id), 'Category saved.');
+    else await q(sb.from('categories').insert(row), 'Category created.');
+    closeDrawer(); go('categories');
+  });
+  if (id) $('#cf-del').addEventListener('click', async () => {
+    if (!confirm('Delete category "' + c.name + '"? Its products stay but lose their category.')) return;
+    await q(sb.from('categories').delete().eq('id', id), 'Category deleted.');
+    closeDrawer(); go('categories');
+  });
+}
+
+// =====================================================================
+// ORDERS
+// =====================================================================
+views.orders = async function () {
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Orders</h1><p>Confirm, pack, ship and track every order.</p></div>
+      <button class="btn ghost" id="o-export">Export CSV</button></div>
+    <div class="toolbar">
+      <input type="text" id="o-search" placeholder="Search order #, name, email, phone…">
+      <select id="o-status"><option value="">All statuses</option>${ORDER_STATUSES.map(s => `<option>${s}</option>`).join('')}</select>
+      <select id="o-pay"><option value="">Any payment</option>${PAY_STATUSES.map(s => `<option>${s}</option>`).join('')}</select>
+      <span class="muted small" id="o-count"></span>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody id="o-rows"></tbody></table></div>`;
+  const all = await q(sb.from('orders').select('*').order('created_at', { ascending: false }).limit(1000));
+  const render = () => {
+    const s = $('#o-search').value.toLowerCase(), st = $('#o-status').value, pay = $('#o-pay').value;
+    const rows = all.filter(o => (!st || o.status === st) && (!pay || o.payment_status === pay) &&
+      (!s || [o.order_number, o.customer_name, o.email, o.phone].join(' ').toLowerCase().includes(s)));
+    $('#o-count').textContent = rows.length + ' orders';
+    $('#o-rows').innerHTML = rows.map(o => `<tr class="clickable" data-id="${o.id}"><td>#${esc(o.order_number)}</td><td class="muted small">${fmtDate(o.created_at)}</td>
+      <td>${esc(o.customer_name)}<div class="muted small">${esc(o.email || o.phone || '')}</div></td><td>${(o.items || []).reduce((a, i) => a + Number(i.qty || 0), 0)}</td>
+      <td>${money(o.total)}</td><td>${statusPill(o.payment_status)}<div class="muted small">${esc(o.payment_method)}</div></td><td>${statusPill(o.status)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No orders yet.</td></tr>';
+    $$('#o-rows tr[data-id]').forEach(r => r.addEventListener('click', () => openOrder(r.dataset.id)));
+  };
+  ['#o-search', '#o-status', '#o-pay'].forEach(s => $(s).addEventListener('input', render));
+  $('#o-export').addEventListener('click', () => csvDownload('covenkin-orders.csv', all.map(o => ({
+    order: o.order_number, date: o.created_at, customer: o.customer_name, email: o.email, phone: o.phone,
+    address: Object.values(o.shipping_address || {}).join(', '), items: (o.items || []).map(i => `${i.qty}x ${i.title} (${i.size})`).join('; '),
+    subtotal: o.subtotal, discount: o.discount_amount, code: o.discount_code, shipping: o.shipping_fee, total: o.total, payment: o.payment_status, status: o.status, tracking: o.tracking_number }))));
+  render();
+};
+async function openOrder(id) {
+  const o = await q(sb.from('orders').select('*').eq('id', id).single());
+  const a = o.shipping_address || {};
+  openDrawer('Order #' + o.order_number, `
+    <div class="muted small" style="margin-bottom:1rem;">Placed ${fmtDate(o.created_at)}</div>
+    <div class="row">
+      <div class="field"><label class="f">Order status</label><select id="of-status">${ORDER_STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label class="f">Payment</label><select id="of-pay">${PAY_STATUSES.map(s => `<option ${s === o.payment_status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label class="f">Tracking number</label><input type="text" id="of-track" value="${esc(o.tracking_number || '')}" placeholder="Courier + AWB"></div>
+    <div class="field"><label class="f">Internal notes</label><textarea id="of-notes">${esc(o.admin_notes || '')}</textarea></div>
+    <div class="section-label">Customer</div>
+    <div>${esc(o.customer_name)}</div>
+    <div class="muted small">${o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ''} ${o.phone ? ' · <a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a>' : ''}</div>
+    <div class="muted small" style="margin-top:0.4rem;">${esc([a.line1, a.city, a.state, a.pin].filter(Boolean).join(', '))}</div>
+    <div class="section-label">Items</div>
+    <div class="order-items">${(o.items || []).map(i => `<div class="it"><div class="thumb" style="background-image:url('${esc(imgUrl(i.image))}')"></div>
+      <div style="flex:1;"><div>${esc(i.title)}</div><div class="muted small">${esc(i.size || '')}${i.color ? ' · ' + esc(i.color) : ''} · Qty ${i.qty}</div></div><div>${money(i.line_total)}</div></div>`).join('')}</div>
+    <div class="totals" style="margin-top:1rem;">
+      <div><span class="muted">Subtotal</span><span>${money(o.subtotal)}</span></div>
+      ${Number(o.discount_amount) ? `<div><span class="muted">Discount ${o.discount_code ? '(' + esc(o.discount_code) + ')' : ''}</span><span>−${money(o.discount_amount)}</span></div>` : ''}
+      <div><span class="muted">Shipping</span><span>${Number(o.shipping_fee) ? money(o.shipping_fee) : 'Free'}</span></div>
+      <div class="grand"><span>Total</span><span>${money(o.total)}</span></div>
+    </div>`,
+    `<button class="btn danger" id="of-del" style="margin-right:auto;">Delete</button><button class="btn ghost" id="of-print">Print invoice</button><button class="btn" id="of-save">Save</button>`);
+  $('#of-save').addEventListener('click', async () => {
+    await q(sb.from('orders').update({ status: $('#of-status').value, payment_status: $('#of-pay').value, tracking_number: $('#of-track').value.trim() || null, admin_notes: $('#of-notes').value.trim() || null }).eq('id', id), 'Order updated.');
+    closeDrawer(); refreshBadges(); if (current === 'orders' || current === 'dashboard') go(current);
+  });
+  $('#of-del').addEventListener('click', async () => {
+    if (!confirm('Delete order #' + o.order_number + ' permanently? Consider marking it cancelled instead.')) return;
+    await q(sb.from('orders').delete().eq('id', id), 'Order deleted.'); closeDrawer(); refreshBadges(); go(current);
+  });
+  $('#of-print').addEventListener('click', () => {
+    const w = window.open('', '_blank');
+    if (!w) return toast('Allow pop-ups to print invoices.', true);
+    w.document.write(`<html><head><title>Invoice ${esc(o.order_number)}</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#111}h1{letter-spacing:.3em;font-weight:400}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}table{width:100%;border-collapse:collapse;margin:20px 0}</style></head><body>
+      <h1>COVENKIN</h1><p>Invoice for order <b>#${esc(o.order_number)}</b><br>${fmtDate(o.created_at)}</p>
+      <p><b>${esc(o.customer_name)}</b><br>${esc([a.line1, a.city, a.state, a.pin].filter(Boolean).join(', '))}<br>${esc(o.email || '')} ${esc(o.phone || '')}</p>
+      <table><tr><th>Item</th><th>Size</th><th>Qty</th><th>Price</th><th>Total</th></tr>${(o.items || []).map(i => `<tr><td>${esc(i.title)}</td><td>${esc(i.size || '')}</td><td>${i.qty}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')}</table>
+      <p>Subtotal: ${money(o.subtotal)}<br>Discount: −${money(o.discount_amount)}<br>Shipping: ${money(o.shipping_fee)}<br><b>Total: ${money(o.total)}</b></p>
+      <script>window.print()<\/script></body></html>`);
+    w.document.close();
+  });
+}
+
+// =====================================================================
+// DISCOUNTS
+// =====================================================================
+views.discounts = async function () {
+  const all = await q(sb.from('discounts').select('*').order('created_at', { ascending: false }));
+  const state = d => !d.is_active ? ['Off', ''] : d.ends_at && new Date(d.ends_at) < new Date() ? ['Expired', 'bad'] : d.max_uses && d.used_count >= d.max_uses ? ['Used up', 'bad'] : d.starts_at && new Date(d.starts_at) > new Date() ? ['Scheduled', 'warn'] : ['Active', 'ok'];
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Discounts</h1><p>Codes customers type at checkout. Checked on the server, so they can't be faked.</p></div><button class="btn" id="add-d">+ New code</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Value</th><th>Min order</th><th>Used</th><th>Valid</th><th>Status</th></tr></thead><tbody>
+    ${all.map(d => { const [t, c] = state(d); return `<tr class="clickable" data-id="${d.id}"><td><b>${esc(d.code)}</b><div class="muted small">${esc(d.description || '')}</div></td>
+      <td>${d.kind === 'percent' ? Number(d.value) + '%' : money(d.value)}</td><td>${Number(d.min_order) ? money(d.min_order) : '—'}</td>
+      <td>${d.used_count}${d.max_uses ? ' / ' + d.max_uses : ''}</td><td class="muted small">${d.starts_at ? fmtDate(d.starts_at) : 'now'} → ${d.ends_at ? fmtDate(d.ends_at) : 'no end'}</td>
+      <td><span class="pill ${c}">${t}</span></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No discount codes yet.</td></tr>'}
+    </tbody></table></div>`;
+  $('#add-d').addEventListener('click', () => editDiscount(null));
+  $$('tr[data-id]').forEach(r => r.addEventListener('click', () => editDiscount(all.find(d => d.id === r.dataset.id))));
+};
+function editDiscount(d) {
+  const isNew = !d;
+  d = d || { code: '', description: '', kind: 'percent', value: 10, min_order: 0, max_uses: null, starts_at: null, ends_at: null, is_active: true };
+  const local = v => v ? new Date(new Date(v).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
+  openDrawer(isNew ? 'New discount code' : 'Edit ' + d.code, `
+    <div class="row"><div class="field"><label class="f">Code</label><input type="text" id="df-code" value="${esc(d.code)}" placeholder="WELCOME10" style="text-transform:uppercase;"></div>
+      <div class="field"><label class="f">Description (internal)</label><input type="text" id="df-desc" value="${esc(d.description || '')}"></div></div>
+    <div class="row-3"><div class="field"><label class="f">Type</label><select id="df-kind"><option value="percent" ${d.kind === 'percent' ? 'selected' : ''}>% off</option><option value="fixed" ${d.kind === 'fixed' ? 'selected' : ''}>₹ off</option></select></div>
+      <div class="field"><label class="f">Value</label><input type="number" min="1" id="df-val" value="${Number(d.value)}"></div>
+      <div class="field"><label class="f">Minimum order (₹)</label><input type="number" min="0" id="df-min" value="${Number(d.min_order || 0)}"></div></div>
+    <div class="row-3"><div class="field"><label class="f">Max uses</label><input type="number" min="1" id="df-max" value="${d.max_uses || ''}" placeholder="unlimited"></div>
+      <div class="field"><label class="f">Starts</label><input type="datetime-local" id="df-start" value="${local(d.starts_at)}"></div>
+      <div class="field"><label class="f">Ends</label><input type="datetime-local" id="df-end" value="${local(d.ends_at)}"></div></div>
+    <label class="check"><input type="checkbox" id="df-active" ${d.is_active ? 'checked' : ''}> Active</label>
+    ${isNew ? '' : `<div class="muted small" style="margin-top:1rem;">Used ${d.used_count} times.</div>`}`,
+    `${isNew ? '' : '<button class="btn danger" id="df-del" style="margin-right:auto;">Delete</button>'}<button class="btn ghost" onclick="document.getElementById('drawer-close').click()">Cancel</button><button class="btn" id="df-save">Save</button>`);
+  $('#df-save').addEventListener('click', async () => {
+    const row = { code: $('#df-code').value.trim().toUpperCase().replace(/\s+/g, ''), description: $('#df-desc').value.trim() || null, kind: $('#df-kind').value,
+      value: Number($('#df-val').value), min_order: Number($('#df-min').value || 0), max_uses: $('#df-max').value ? parseInt($('#df-max').value, 10) : null,
+      starts_at: $('#df-start').value ? new Date($('#df-start').value).toISOString() : null, ends_at: $('#df-end').value ? new Date($('#df-end').value).toISOString() : null, is_active: $('#df-active').checked };
+    if (!row.code) return toast('Enter a code.', true);
+    if (!(row.value > 0)) return toast('Enter a value above 0.', true);
+    if (row.kind === 'percent' && row.value > 100) return toast('A percentage cannot be over 100.', true);
+    if (isNew) await q(sb.from('discounts').insert(row), 'Code created.'); else await q(sb.from('discounts').update(row).eq('id', d.id), 'Code saved.');
+    closeDrawer(); go('discounts');
+  });
+  if (!isNew) $('#df-del').addEventListener('click', async () => { if (confirm('Delete ' + d.code + '?')) { await q(sb.from('discounts').delete().eq('id', d.id), 'Deleted.'); closeDrawer(); go('discounts'); } });
+}
+
+// =====================================================================
+// CUSTOMERS & ADMINS
+// =====================================================================
+views.customers = async function () {
+  const [people, orders] = await Promise.all([
+    q(sb.from('profiles').select('*').order('created_at', { ascending: false })),
+    q(sb.from('orders').select('user_id, total, status'))
+  ]);
+  const spend = {}, count = {};
+  orders.forEach(o => { if (!o.user_id || ['cancelled', 'returned'].includes(o.status)) return; spend[o.user_id] = (spend[o.user_id] || 0) + Number(o.total); count[o.user_id] = (count[o.user_id] || 0) + 1; });
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Customers &amp; Admins</h1><p>Everyone with an account. Promote trusted staff to admin, or block an account.</p></div><button class="btn ghost" id="c-export">Export CSV</button></div>
+    <div class="toolbar"><input type="text" id="c-search" placeholder="Search name, email, phone…"><select id="c-role"><option value="">Everyone</option><option value="admin">Admins</option><option value="customer">Customers</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Spent</th><th>Role</th><th></th></tr></thead><tbody id="c-rows"></tbody></table></div>`;
+  const render = () => {
+    const s = $('#c-search').value.toLowerCase(), r = $('#c-role').value;
+    $('#c-rows').innerHTML = people.filter(p => (!r || p.role === r) && (!s || [p.full_name, p.email, p.phone].join(' ').toLowerCase().includes(s))).map(p => `<tr>
+      <td>${esc(p.full_name || '—')}</td><td>${esc(p.email || '')}</td><td class="muted">${esc(p.phone || '')}</td><td class="muted small">${fmtDate(p.created_at)}</td>
+      <td>${count[p.id] || 0}</td><td>${money(spend[p.id] || 0)}</td>
+      <td>${p.role === 'admin' ? '<span class="pill acc">Admin</span>' : '<span class="pill">Customer</span>'}${p.is_blocked ? ' <span class="pill bad">Blocked</span>' : ''}</td>
+      <td><div class="actions">${p.id === me.id ? '<span class="muted small">you</span>' : `
+        <button class="btn ghost small" data-role="${p.id}">${p.role === 'admin' ? 'Remove admin' : 'Make admin'}</button>
+        <button class="btn ${p.is_blocked ? 'ghost' : 'danger'} small" data-block="${p.id}">${p.is_blocked ? 'Unblock' : 'Block'}</button>`}</div></td></tr>`).join('') || '<tr><td colspan="8" class="empty">No accounts yet.</td></tr>';
+    $$('[data-role]').forEach(b => b.addEventListener('click', async () => {
+      const p = people.find(x => x.id === b.dataset.role); const role = p.role === 'admin' ? 'customer' : 'admin';
+      if (!confirm((role === 'admin' ? 'Give ' : 'Remove ') + (p.email || 'this user') + (role === 'admin' ? ' full admin access?' : "'s admin access?"))) return;
+      await q(sb.from('profiles').update({ role }).eq('id', p.id), 'Role updated.'); p.role = role; render();
+    }));
+    $$('[data-block]').forEach(b => b.addEventListener('click', async () => {
+      const p = people.find(x => x.id === b.dataset.block);
+      await q(sb.from('profiles').update({ is_blocked: !p.is_blocked }).eq('id', p.id), p.is_blocked ? 'Unblocked.' : 'Blocked.'); p.is_blocked = !p.is_blocked; render();
+    }));
+  };
+  ['#c-search', '#c-role'].forEach(s => $(s).addEventListener('input', render));
+  $('#c-export').addEventListener('click', () => csvDownload('covenkin-customers.csv', people.map(p => ({ name: p.full_name, email: p.email, phone: p.phone, role: p.role, joined: p.created_at, orders: count[p.id] || 0, spent: spend[p.id] || 0 }))));
+  render();
+};
+
+// =====================================================================
+// MESSAGES
+// =====================================================================
+views.messages = async function () {
+  const all = await q(sb.from('messages').select('*').order('created_at', { ascending: false }));
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Messages</h1><p>Everything sent through the Contact page.</p></div></div>
+    <div class="toolbar"><select id="m-status"><option value="">All</option><option>new</option><option>read</option><option>replied</option><option>archived</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>From</th><th>Message</th><th>Received</th><th>Status</th></tr></thead><tbody id="m-rows"></tbody></table></div>`;
+  const render = () => {
+    const st = $('#m-status').value;
+    $('#m-rows').innerHTML = all.filter(m => !st || m.status === st).map(m => `<tr class="clickable" data-id="${m.id}"><td>${esc((m.first_name || '') + ' ' + (m.last_name || ''))}<div class="muted small">${esc(m.email || '')}</div></td>
+      <td class="muted">${esc((m.message || '').slice(0, 90))}${(m.message || '').length > 90 ? '…' : ''}</td><td class="muted small">${fmtDate(m.created_at)}</td><td>${statusPill(m.status)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No messages.</td></tr>';
+    $$('#m-rows tr[data-id]').forEach(r => r.addEventListener('click', async () => {
+      const m = all.find(x => x.id === r.dataset.id);
+      if (m.status === 'new') { await q(sb.from('messages').update({ status: 'read' }).eq('id', m.id)); m.status = 'read'; render(); refreshBadges(); }
+      openDrawer('Message', `<div>${esc((m.first_name || '') + ' ' + (m.last_name || ''))}</div><div class="muted small">${esc(m.email || '')} ${m.phone ? '· ' + esc(m.phone) : ''} · ${fmtDate(m.created_at)}</div>
+        <div class="panel" style="margin-top:1rem; white-space:pre-wrap; line-height:1.6;">${esc(m.message)}</div>
+        <div class="field"><label class="f">Status</label><select id="mf-status">${['new', 'read', 'replied', 'archived'].map(s => `<option ${s === m.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`,
+        `${m.email ? `<a class="btn ghost" style="text-decoration:none;" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: your message to COVENKIN')}">Reply by email</a>` : ''}<button class="btn" id="mf-save">Save</button>`);
+      $('#mf-save').addEventListener('click', async () => { m.status = $('#mf-status').value; await q(sb.from('messages').update({ status: m.status }).eq('id', m.id), 'Saved.'); closeDrawer(); render(); refreshBadges(); });
+    }));
+  };
+  $('#m-status').addEventListener('input', render);
+  render();
+};
+
+// =====================================================================
+// SUBSCRIBERS
+// =====================================================================
+views.subscribers = async function () {
+  const all = await q(sb.from('subscribers').select('*').order('created_at', { ascending: false }));
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Subscribers</h1><p>People who joined the WhatsApp list or claimed the welcome offer.</p></div><button class="btn ghost" id="s-export">Export CSV</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Contact</th><th>Source</th><th>Joined</th><th></th></tr></thead><tbody>
+    ${all.map(s => `<tr><td>${esc(s.contact)}</td><td class="muted">${esc(s.source || '')}</td><td class="muted small">${fmtDate(s.created_at)}</td><td><div class="actions"><button class="btn danger small" data-del="${s.id}">Remove</button></div></td></tr>`).join('') || '<tr><td colspan="4" class="empty">No subscribers yet.</td></tr>'}
+    </tbody></table></div>`;
+  $('#s-export').addEventListener('click', () => csvDownload('covenkin-subscribers.csv', all.map(s => ({ contact: s.contact, source: s.source, joined: s.created_at }))));
+  $$('[data-del]').forEach(b => b.addEventListener('click', async () => { if (confirm('Remove this subscriber?')) { await q(sb.from('subscribers').delete().eq('id', b.dataset.del), 'Removed.'); go('subscribers'); } }));
+};
+
+// =====================================================================
+// SETTINGS
+// =====================================================================
+const SETTINGS_DEFAULTS = {
+  store: { free_shipping_over: 999, shipping_fee: 99, cod_enabled: true, online_payments_enabled: false, low_stock_alert: 3 },
+  hero: { subhead: 'MINIMAL. TIMELESS. UNISEX.', title: 'COVENKIN', tagline: 'CLOTHING FOR THOSE\nWHO MOVE DIFFERENT.', button_text: 'EXPLORE COLLECTION', video_url: 'hero.mp4', poster_url: 'Page1.png' },
+  announcement: { enabled: false, text: 'FREE SHIPPING ON PREPAID ORDERS ABOVE ₹999' },
+  contact: { email: 'covenkin@gmail.com', phone: '+91 98765 43210', address: 'Covenkin Studio\n2nd Floor, Whites Road,\nBandra West, Chennai – 600110', hours: 'Mon – Sat | 11AM – 7PM\nSunday | Closed' },
+  social: { instagram: 'https://www.instagram.com/covenkin', threads: 'https://www.threads.net/@covenkin', facebook: 'https://www.facebook.com/covenkin', youtube: 'https://www.youtube.com/@covenkin' },
+  popup: { enabled: true, title: 'A Gift For You.', text: 'Unlock 10% off your first drop. Enter your email to claim your exclusive access.', code: 'WELCOME10', delay_seconds: 15 }
+};
+views.settings = async function () {
+  const rows = await q(sb.from('site_settings').select('*'));
+  const S = JSON.parse(JSON.stringify(SETTINGS_DEFAULTS));
+  rows.forEach(r => { S[r.key] = Object.assign({}, S[r.key] || {}, r.value || {}); });
+  const t = (key, f, label, type = 'text') => `<div class="field"><label class="f">${label}</label>${type === 'textarea'
+    ? `<textarea data-k="${key}" data-f="${f}">${esc(S[key][f])}</textarea>`
+    : `<input type="${type}" data-k="${key}" data-f="${f}" value="${esc(S[key][f])}">`}</div>`;
+  const cb = (key, f, label) => `<label class="check" style="margin-bottom:0.8rem;"><input type="checkbox" data-k="${key}" data-f="${f}" ${S[key][f] ? 'checked' : ''}> ${label}</label>`;
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Site Settings</h1><p>Change what the store says and how it behaves. Saved changes show on the live site right away.</p></div><button class="btn" id="st-save">Save all settings</button></div>
+    <div class="grid-2">
+      <div class="panel"><h3>Homepage hero</h3>${t('hero', 'subhead', 'Small line above title')}${t('hero', 'title', 'Title')}${t('hero', 'tagline', 'Tagline', 'textarea')}${t('hero', 'button_text', 'Button text')}
+        <div class="field"><label class="f">Hero video</label><div class="kv-row"><input type="text" data-k="hero" data-f="video_url" value="${esc(S.hero.video_url)}"><button class="btn ghost small" id="up-video" type="button">Upload</button></div>
+        <div class="muted small" style="margin-top:0.3rem;">MP4, under 45 MB. Upload here and the site switches to it.</div></div>
+        <div class="field"><label class="f">Fallback image</label><div class="kv-row"><input type="text" data-k="hero" data-f="poster_url" value="${esc(S.hero.poster_url)}"><button class="btn ghost small" id="up-poster" type="button">Upload</button></div></div>
+        <input type="file" id="hero-file" class="hidden"></div>
+      <div class="panel"><h3>Shipping &amp; payments</h3>${t('store', 'free_shipping_over', 'Free shipping on orders over (₹)', 'number')}${t('store', 'shipping_fee', 'Shipping fee below that (₹)', 'number')}
+        ${cb('store', 'cod_enabled', 'Allow Cash on Delivery')}${cb('store', 'online_payments_enabled', 'Online payments (needs a Razorpay account to be connected)')}
+        <h3 style="margin-top:1.4rem;">Announcement bar</h3>${cb('announcement', 'enabled', 'Show a bar at the top of the store')}${t('announcement', 'text', 'Text')}</div>
+      <div class="panel"><h3>Contact details</h3>${t('contact', 'email', 'Email', 'email')}${t('contact', 'phone', 'Phone')}${t('contact', 'address', 'Studio address', 'textarea')}${t('contact', 'hours', 'Store hours', 'textarea')}</div>
+      <div class="panel"><h3>Social links</h3>${t('social', 'instagram', 'Instagram URL', 'url')}${t('social', 'threads', 'Threads URL', 'url')}${t('social', 'facebook', 'Facebook URL', 'url')}${t('social', 'youtube', 'YouTube URL', 'url')}
+        <h3 style="margin-top:1.4rem;">Welcome pop-up</h3>${cb('popup', 'enabled', 'Show the welcome offer pop-up')}${t('popup', 'title', 'Title')}${t('popup', 'text', 'Text', 'textarea')}${t('popup', 'code', 'Discount code given after sign-up')}${t('popup', 'delay_seconds', 'Show after (seconds)', 'number')}</div>
+    </div>`;
+  let uploadTarget = null;
+  $('#up-video').addEventListener('click', () => { uploadTarget = 'video_url'; $('#hero-file').accept = 'video/mp4'; $('#hero-file').click(); });
+  $('#up-poster').addEventListener('click', () => { uploadTarget = 'poster_url'; $('#hero-file').accept = 'image/*'; $('#hero-file').click(); });
+  $('#hero-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 45 * 1024 * 1024) return toast('That file is over 45 MB. Please compress it first.', true);
+    toast('Uploading ' + f.name + '…');
+    const url = await uploadFile(f, 'site');
+    $(`[data-k="hero"][data-f="${uploadTarget}"]`).value = url;
+    toast('Uploaded. Click "Save all settings" to publish.');
+    e.target.value = '';
+  });
+  $('#st-save').addEventListener('click', async () => {
+    $$('[data-k]').forEach(el => { S[el.dataset.k][el.dataset.f] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value; });
+    const payload = Object.keys(S).map(key => ({ key, value: S[key], updated_at: new Date().toISOString() }));
+    await q(sb.from('site_settings').upsert(payload), 'Settings saved. The store is updated.');
+  });
+};
+})();
+</script>
+</body>
+</html>

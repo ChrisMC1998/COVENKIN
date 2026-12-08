@@ -3664,6 +3664,51 @@ navigate = function(targetPageId) {
         .ck-modal-close { position: absolute; top: 1.2rem; right: 1.4rem; cursor: pointer; color: #888; font-size: 1.3rem; }
         .ck-modal-close:hover { color: #fff; }
         .ck-modal video { max-width: 90vw; max-height: 80vh; background: #000; }
+        /* ---- Store data layer (covenkin-store.js) ---- */
+        .ck-badge { position: absolute; top: 10px; left: 10px; background: #fff; color: #000; font-size: 0.58rem; letter-spacing: 0.12em; font-weight: 600; padding: 3px 7px; z-index: 2; }
+        .ck-badge.ck-soldout { background: #222; color: #aaa; left: auto; right: 40px; }
+        .product-image { position: relative; }
+        .ck-compare { color: #666; font-size: 0.85em; margin-left: 4px; }
+        .size-box.ck-oos { opacity: 0.3; text-decoration: line-through; cursor: not-allowed !important; }
+        .add-cart-btn:disabled, .btn-cart:disabled, .btn-buy:disabled, .checkout-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        #profile-modal.ck-wide { width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; }
+        #account-view { flex-direction: column; }
+        .ck-acc-email { display: block; color: #666; font-size: 0.75rem; margin-top: 4px; }
+        .ck-tabs { display: flex; border-bottom: 1px solid #222; margin-bottom: 1rem; }
+        .ck-tabs button { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: #888; padding: 0.8rem 0; font-size: 0.7rem; letter-spacing: 0.12em; cursor: pointer; font-family: inherit; }
+        .ck-tabs button.active { color: #fff; border-bottom-color: #c9ad96; }
+        .ck-tab-body { min-height: 120px; }
+        .ck-muted { color: #888; font-size: 0.8rem; }
+        .ck-order { border: 1px solid #1f1f1f; margin-bottom: 0.7rem; }
+        .ck-order-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 1rem; cursor: pointer; }
+        .ck-order-head:hover { background: #0f0f0f; }
+        .ck-order-no { font-size: 0.85rem; letter-spacing: 0.08em; }
+        .ck-order-meta { font-size: 0.72rem; color: #888; margin-top: 3px; }
+        .ck-order-status { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: #c9ad96; border: 1px solid #3a2f25; padding: 4px 8px; white-space: nowrap; }
+        .ck-order-status.ok { color: #4ccf8a; border-color: #1e4a33; } .ck-order-status.bad { color: #ff5a5a; border-color: #4a1f1f; }
+        .ck-order-body { display: none; padding: 0 1rem 1rem; }
+        .ck-order.open .ck-order-body { display: block; }
+        .ck-track { display: flex; justify-content: space-between; position: relative; margin: 0.6rem 0 1.4rem; }
+        .ck-track::before { content: ''; position: absolute; top: 6px; left: 6px; right: 6px; height: 1px; background: #2a2a2a; }
+        .ck-step { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .ck-step span { width: 13px; height: 13px; border-radius: 50%; background: #050505; border: 1px solid #444; z-index: 1; }
+        .ck-step.done span { background: #c9ad96; border-color: #c9ad96; }
+        .ck-step.current span { box-shadow: 0 0 0 4px rgba(201,173,150,0.2); }
+        .ck-step em { font-style: normal; font-size: 0.6rem; color: #666; margin-top: 6px; letter-spacing: 0.04em; text-align: center; }
+        .ck-step.done em { color: #ddd; }
+        .ck-track-stopped { color: #ff5a5a; font-size: 0.8rem; margin: 0.6rem 0 1rem; }
+        .ck-order-line { display: flex; justify-content: space-between; font-size: 0.78rem; padding: 0.25rem 0; gap: 1rem; }
+        .ck-order-line.muted { color: #777; display: block; }
+        .ck-order-item { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0; border-bottom: 1px solid #161616; font-size: 0.8rem; }
+        .ck-order-img { width: 38px; height: 48px; background: #151515 center/cover no-repeat; flex-shrink: 0; }
+        .ck-pay { display: flex; flex-direction: column; gap: 1.2vh; }
+        .ck-pay-opt { display: flex; gap: 1vw; align-items: flex-start; border: 1px solid #222; padding: 1.6vh 1.2vw; cursor: pointer; }
+        .ck-pay-opt input { accent-color: #c9ad96; margin-top: 3px; }
+        .ck-pay-opt b { display: block; font-size: 1.25vh; font-weight: 500; }
+        .ck-pay-opt small { display: block; color: #888; font-size: 1.05vh; margin-top: 0.4vh; }
+        .ck-pay-opt.ck-disabled { opacity: 0.45; cursor: not-allowed; }
+        #ck-announcement { position: fixed; top: 0; left: 0; right: 0; height: 30px; line-height: 30px; text-align: center; background: #c9ad96; color: #000; font-size: 0.68rem; letter-spacing: 0.18em; z-index: 200; font-family: 'Inter', sans-serif; }
+        body.ck-has-announcement .page-container { top: 30px; }
     </style>
 </head>
 <body>
@@ -3697,8 +3742,8 @@ navigate = function(targetPageId) {
                 <p>Welcome back. Please sign in.</p>
             </div>
             <div class="profile-form">
-                <input type="tel" placeholder="WhatsApp Number">
-                <input type="password" placeholder="Password">
+                <input type="email" placeholder="Email Address" autocomplete="username">
+                <input type="password" placeholder="Password" autocomplete="current-password">
                 <button class="profile-btn" onclick="ckSignIn()">SIGN IN</button>
             </div>
             <div class="profile-footer">
@@ -3715,8 +3760,9 @@ navigate = function(targetPageId) {
             <div class="profile-form">
                 <input type="text" placeholder="First Name">
                 <input type="text" placeholder="Last Name">
-                <input type="email" placeholder="Email Address">
-                <input type="password" placeholder="Password">
+                <input type="email" placeholder="Email Address" autocomplete="email">
+                <input type="tel" placeholder="Phone Number (optional)" autocomplete="tel">
+                <input type="password" placeholder="Password (min 6 characters)" autocomplete="new-password">
                 <button class="profile-btn" onclick="ckSignUp()">CREATE ACCOUNT</button>
             </div>
             <div class="profile-footer">
@@ -5701,25 +5747,7 @@ function toggleFAQ(clickedElement) {
             }
         }
 
-        // 3. Attach Listeners to Shop Page Buttons
-        document.querySelectorAll('.add-cart-btn').forEach(button => {
-            button.addEventListener('click', function(e) {
-                // This stops the click from triggering the parent card's "navigate" function!
-                e.stopPropagation(); 
-                
-                // Read the data from the card you just clicked
-                const card = this.closest('.product-card');
-                const title = card.querySelector('.p-title').innerText;
-                const priceText = card.querySelector('.p-price').innerText;
-                
-                // Clean the price text (Removes the ₹ symbol and any commas like in ₹1,499)
-                const price = parseFloat(priceText.replace('₹', '').replace(/,/g, ''));
-                const imgSrc = card.querySelector('.p-img-box img').src;
-                
-                // Send it to the cart (defaults to L and Jet Black for quick-add)
-                addItemToCart(title, price, imgSrc, "L", "Jet Black");
-            });
-        });
+        // 3. ADD TO CART buttons on product cards are handled (delegated) in covenkin-store.js
 // Product Page Size & Color Selection Logic
         document.addEventListener('click', function(e) {
             
@@ -9031,140 +9059,7 @@ document.querySelectorAll('.breadcrumbs').forEach(breadcrumb => {
     }
 });
 
-// =========================================================
-// DYNAMIC CATEGORY & SIZE FILTER + 15-ROW GENERATOR
-// =========================================================
-document.addEventListener("DOMContentLoaded", function() {
-    // Target all sub-pages that have a sidebar list and a product grid
-    const categoryPages = document.querySelectorAll('.page-container');
-    
-    categoryPages.forEach(page => {
-        const sidebarList = page.querySelector('.category-list');
-        const productGrid = page.querySelector('.product-grid');
-        const sizeBoxes = page.querySelectorAll('.sidebar .size-box');
-        
-        if (!sidebarList || !productGrid) return; 
-        
-        const listItems = sidebarList.querySelectorAll('li');
-        const originalCards = Array.from(productGrid.querySelectorAll('.product-card'));
-        
-        if (originalCards.length === 0 || listItems.length <= 1) return;
-
-        // 1. Map the sidebar categories & sizes
-        const subCategories = [];
-        listItems.forEach((li, index) => {
-            const catName = li.innerText.trim();
-            li.setAttribute('data-target-cat', index === 0 ? 'all' : catName);
-            if (index > 0) subCategories.push(catName);
-        });
-        
-        const availableSizes = Array.from(sizeBoxes).map(box => box.innerText);
-
-        // 2. Prepare the product cards for filtering.
-        // Each real product keeps its own name. Its sub-category is worked out from
-        // keywords in the name (e.g. "LINEN" -> "Linen Shirts"); products that don't
-        // match a sub-category still show under "All".
-        // Set DEMO_FILL_GRID to true to pad the grid to 90 cards with repeated
-        // products (handy for previewing the layout before the full catalogue exists).
-        const DEMO_FILL_GRID = false;
-
-        const wordsOf = name => name.toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/[\s-]+/)
-            .map(w => w.replace(/s$/, '')).filter(w => w.length > 2);
-        const wordCounts = {};
-        subCategories.forEach(c => new Set(wordsOf(c)).forEach(w => wordCounts[w] = (wordCounts[w] || 0) + 1));
-        // Words shared by most sub-categories (e.g. "shirt" in "Printed Shirts") don't tell them apart
-        const isGeneric = w => subCategories.length > 1 && wordCounts[w] > subCategories.length / 2;
-        function guessCategory(title) {
-            const t = title.toLowerCase();
-            for (const cat of subCategories) {
-                const keys = wordsOf(cat).filter(w => !isGeneric(w));
-                if (keys.some(k => t.includes(k))) return cat;
-            }
-            return '';
-        }
-
-        productGrid.innerHTML = '';
-        const total = DEMO_FILL_GRID ? 90 : originalCards.length;
-        for (let i = 0; i < total; i++) {
-            const clone = DEMO_FILL_GRID ? originalCards[i % originalCards.length].cloneNode(true) : originalCards[i];
-            const titleEl = clone.querySelector('.product-title');
-            const title = titleEl ? titleEl.innerText : '';
-            let assignedCategory = guessCategory(title);
-            if (!assignedCategory && DEMO_FILL_GRID) assignedCategory = subCategories[i % subCategories.length];
-
-            // No stock data yet (no backend), so every product is treated as available in every size
-            const sizes = DEMO_FILL_GRID
-                ? [availableSizes[Math.floor(Math.random() * availableSizes.length)], availableSizes[Math.floor(Math.random() * availableSizes.length)]]
-                : availableSizes;
-
-            clone.setAttribute('data-category', assignedCategory);
-            clone.setAttribute('data-sizes', sizes.join(','));
-            clone.setAttribute('data-order', i);
-            clone.style.display = 'flex';
-            productGrid.appendChild(clone);
-        }
-
-        // 3. The Filter Engine State
-        let currentCategory = 'all';
-        let currentSize = 'all';
-
-        function applyFilters() {
-            const allCards = productGrid.querySelectorAll('.product-card');
-            let visibleCount = 0;
-            
-            allCards.forEach(card => {
-                const cardCat = card.getAttribute('data-category');
-                const cardSizes = card.getAttribute('data-sizes');
-                
-                const matchCategory = (currentCategory === 'all' || cardCat === currentCategory);
-                const matchSize = (currentSize === 'all' || (cardSizes || '').split(',').includes(currentSize));
-                
-                if (matchCategory && matchSize) {
-                    card.style.display = 'flex';
-                    visibleCount++;
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-
-            // Update the "ALL XXX (Count)" toolbar text at the top of the grid
-            const toolbarCount = page.querySelector('.product-toolbar div:first-child');
-            if (toolbarCount) {
-                const mainTitleText = listItems[0].innerText.toUpperCase();
-                const newTitle = currentCategory === 'all' ? mainTitleText : currentCategory.toUpperCase();
-                toolbarCount.innerText = `${newTitle} (${visibleCount})`;
-            }
-            
-            // Re-trigger scroll animations so new items fade in smoothly
-            if (typeof initCinematicReveals === 'function') setTimeout(initCinematicReveals, 50);
-        }
-
-        // 4. Attach Category Click Listeners
-        listItems.forEach(li => {
-            li.addEventListener('click', function() {
-                listItems.forEach(item => item.classList.remove('active'));
-                this.classList.add('active');
-                currentCategory = this.getAttribute('data-target-cat');
-                applyFilters();
-            });
-        });
-
-        // 5. Attach Size Click Listeners
-        sizeBoxes.forEach(box => {
-            box.addEventListener('click', function() {
-                if (this.classList.contains('active')) {
-                    this.classList.remove('active'); // Turn off if clicked again
-                    currentSize = 'all';
-                } else {
-                    sizeBoxes.forEach(b => b.classList.remove('active')); // Turn others off
-                    this.classList.add('active'); // Turn clicked one on
-                    currentSize = this.innerText;
-                }
-                applyFilters();
-            });
-        });
-    });
-});
+// Category filters, sorting and product rendering now live in covenkin-store.js
 
 // =========================================================
 // GLOBAL SIZE RESET BUTTON INJECTOR
@@ -9899,82 +9794,7 @@ const COVENKIN_PRODUCT_VIDEO = 'hero.mp4';
         searchInput.focus();
     };
 
-    // ---------------------------------------------------------------
-    // 5. Sign in / create account (stored in this browser only)
-    // ---------------------------------------------------------------
-    const USER_KEY = 'covenkin_user';
-    const getUser = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; } };
-    const profileModal = document.getElementById('profile-modal');
-    if (profileModal && !document.getElementById('account-view')) {
-        const acc = document.createElement('div');
-        acc.id = 'account-view';
-        acc.innerHTML =
-            '<div class="profile-header"><h2>COVENKIN</h2><p id="account-greeting">Welcome back.</p></div>' +
-            '<button class="ck-link-btn" type="button" id="acc-wishlist">MY WISHLIST</button>' +
-            '<button class="ck-link-btn" type="button" id="acc-cart">MY CART</button>' +
-            '<button class="profile-btn" type="button" id="acc-signout">SIGN OUT</button>';
-        profileModal.appendChild(acc);
-        $('#acc-wishlist').addEventListener('click', () => openWishlist());
-        $('#acc-cart').addEventListener('click', () => openCart());
-        $('#acc-signout').addEventListener('click', () => {
-            localStorage.removeItem(USER_KEY);
-            closeAllOverlays();
-            ckToast('You have been signed out.');
-        });
-    }
-    function showAccountView(user) {
-        $('#login-view').style.display = 'none';
-        $('#signup-view').style.display = 'none';
-        const acc = $('#account-view');
-        acc.style.display = 'flex';
-        $('#account-greeting').textContent = 'Hi ' + user.name + ', welcome back.';
-    }
-    const baseToggleAuth = window.toggleAuthView;
-    window.toggleAuthView = function (view) {
-        const acc = $('#account-view');
-        if (acc) acc.style.display = 'none';
-        baseToggleAuth(view);
-    };
-    const baseOpenProfile = window.openProfile;
-    window.openProfile = function () {
-        baseOpenProfile();
-        const user = getUser();
-        if (user) showAccountView(user);
-    };
-    function flagInvalid(input, bad) {
-        input.classList.toggle('ck-invalid', bad);
-        if (bad) input.addEventListener('input', () => input.classList.remove('ck-invalid'), { once: true });
-        return bad;
-    }
-    window.ckSignIn = function () {
-        const [phone, pass] = $$('#login-view input');
-        const badPhone = flagInvalid(phone, phone.value.replace(/\D/g, '').length < 10);
-        const badPass = flagInvalid(pass, pass.value.length < 6);
-        if (badPhone || badPass) {
-            ckToast(badPhone ? 'Enter your 10-digit WhatsApp number.' : 'Password must be at least 6 characters.');
-            return;
-        }
-        localStorage.setItem(USER_KEY, JSON.stringify({ name: 'there', phone: phone.value.trim() }));
-        phone.value = ''; pass.value = '';
-        closeAllOverlays();
-        ckToast('Signed in. Welcome back to COVENKIN.');
-    };
-    window.ckSignUp = function () {
-        const [first, last, email, pass] = $$('#signup-view input');
-        const bads = [
-            flagInvalid(first, first.value.trim() === ''),
-            flagInvalid(email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())),
-            flagInvalid(pass, pass.value.length < 6)
-        ];
-        if (bads.some(Boolean)) {
-            ckToast(bads[0] ? 'Please enter your first name.' : bads[1] ? 'Please enter a valid email.' : 'Password must be at least 6 characters.');
-            return;
-        }
-        localStorage.setItem(USER_KEY, JSON.stringify({ name: first.value.trim(), email: email.value.trim() }));
-        [first, last, email, pass].forEach(i => i.value = '');
-        closeAllOverlays();
-        ckToast('Welcome to COVENKIN, ' + JSON.parse(localStorage.getItem(USER_KEY)).name + '.');
-    };
+    // 5. Accounts (sign in, sign up, My Orders) live in covenkin-store.js
 
     // ---------------------------------------------------------------
     // 6. Wishlist: keep heart icons in sync with the wishlist drawer
@@ -10002,204 +9822,7 @@ const COVENKIN_PRODUCT_VIDEO = 'hero.mp4';
         ckToast(had ? 'Removed from your wishlist.' : 'Saved to your wishlist.');
     };
 
-    // ---------------------------------------------------------------
-    // 7. Shop page (VIEW ALL): category, size, colour filters, sort, clear all
-    // ---------------------------------------------------------------
-    const CATEGORY_RULES = {
-        'shirts': t => /shirt/.test(t) && !/t-shirt|tee/.test(t),
-        't-shirts': t => /\btee\b|t-shirt/.test(t),
-        'tops': t => /top|tank|cami|tee/.test(t),
-        'hoodies': t => /hoodie|sweatshirt/.test(t),
-        'sweatshirts': t => /hoodie|sweatshirt/.test(t),
-        'bottomwear': t => /pant|cargo|trouser|jogger|short|skirt|bottom/.test(t),
-        'co-ord sets': t => /co-ord|coord|\bset\b/.test(t)
-    };
-    function rgbOf(el) { return getComputedStyle(el).backgroundColor; }
-    [['sidebar-men', 'products-men'], ['sidebar-women', 'products-women']].forEach(([sid, pid]) => {
-        const sidebar = document.getElementById(sid);
-        const area = document.getElementById(pid);
-        if (!sidebar || !area) return;
-        const grid = $('.grid-container', area);
-        if (!grid) return;
-        const cards = $$('.product-card', grid);
-        cards.forEach((c, i) => c.dataset.order = i);
-        const checkboxes = $$('.cat-item input[type=checkbox]', sidebar);
-        const sizeBoxes = $$('.size-box', sidebar);
-        const colorCircles = $$('.color-circle', sidebar);
-        const sortSelect = $('.sort-dropdown', area);
-        const countSpan = $('.products-count span', area);
-        let selectedColor = null;
-        let selectedSize = null;
-
-        if (sortSelect && !Array.from(sortSelect.options).some(o => /HIGH TO LOW/.test(o.text))) {
-            sortSelect.add(new Option('PRICE: HIGH TO LOW'));
-        }
-
-        function apply() {
-            const cats = checkboxes.filter(c => c.checked).map(c => c.parentElement.textContent.replace(/\d+/g, '').trim().toLowerCase());
-            let visible = 0;
-            cards.forEach(card => {
-                const title = (($('.p-title', card) || {}).innerText || '').toLowerCase();
-                const catOk = !cats.length || cats.some(c => (CATEGORY_RULES[c] || (t => t.includes(c.replace(/s$/, ''))))(title));
-                const colorOk = !selectedColor || $$('.p-c-circle', card).some(c => rgbOf(c) === selectedColor);
-                const show = catOk && colorOk; // size: no stock data yet, every product is available in every size
-                card.style.display = show ? '' : 'none';
-                if (show) visible++;
-            });
-            let empty = $('.ck-empty', grid);
-            if (!visible && !empty) {
-                empty = document.createElement('div');
-                empty.className = 'ck-empty';
-                empty.textContent = 'NO PIECES MATCH THESE FILTERS';
-                grid.appendChild(empty);
-            } else if (visible && empty) empty.remove();
-            if (countSpan) countSpan.innerHTML = '| &nbsp;' + visible + ' Item' + (visible === 1 ? '' : 's');
-        }
-        function sort() {
-            const v = sortSelect ? sortSelect.value.toUpperCase() : '';
-            const price = c => parsePrice(($('.p-price', c) || {}).innerText);
-            const sorted = cards.slice().sort((a, b) =>
-                /LOW TO HIGH/.test(v) ? price(a) - price(b) :
-                /HIGH TO LOW/.test(v) ? price(b) - price(a) :
-                a.dataset.order - b.dataset.order);
-            sorted.forEach(c => grid.appendChild(c));
-            const empty = $('.ck-empty', grid); if (empty) grid.appendChild(empty);
-        }
-        checkboxes.forEach(cb => cb.addEventListener('change', apply));
-        sizeBoxes.forEach(box => box.addEventListener('click', () => {
-            const on = !box.classList.contains('active');
-            sizeBoxes.forEach(b => b.classList.remove('active'));
-            box.classList.toggle('active', on);
-            selectedSize = on ? box.innerText.trim() : null;
-            if (on) ckToast('All pieces shown are available in size ' + selectedSize + '.');
-        }));
-        colorCircles.forEach(circle => circle.addEventListener('click', () => {
-            const on = !circle.classList.contains('ck-selected');
-            colorCircles.forEach(c => c.classList.remove('ck-selected'));
-            circle.classList.toggle('ck-selected', on);
-            selectedColor = on ? rgbOf(circle) : null;
-            apply();
-        }));
-        if (sortSelect) sortSelect.addEventListener('change', sort);
-        const clear = $('.clear-all', sidebar);
-        if (clear) clear.addEventListener('click', () => {
-            checkboxes.forEach(c => c.checked = false);
-            sizeBoxes.forEach(b => b.classList.remove('active'));
-            colorCircles.forEach(c => c.classList.remove('ck-selected'));
-            selectedColor = null; selectedSize = null;
-            if (sortSelect) { sortSelect.selectedIndex = 0; sort(); }
-            apply();
-        });
-        // Remember the chosen size for "ADD TO CART" on this page
-        grid.addEventListener('click', e => {
-            if (!selectedSize || !e.target.closest('.add-cart-btn')) return;
-            setTimeout(() => {
-                const card = e.target.closest('.product-card');
-                const title = ($('.p-title', card) || {}).innerText;
-                const row = $$('.cart-items .cart-item').find(r => ($('.cart-item-title', r) || {}).innerText === title);
-                const cur = row && $('.current-size', row);
-                if (cur) cur.firstChild.textContent = selectedSize + ' ';
-            }, 0);
-        });
-        apply();
-    });
-
-    // ---------------------------------------------------------------
-    // 8. Category pages: colour filter, sort, collapsible filter groups, reset
-    // ---------------------------------------------------------------
-    // Runs after the existing category/size filter engine has built each grid.
-    document.addEventListener('DOMContentLoaded', () => {
-        $$('.page-container').forEach(page => {
-            const grid = $('.product-grid', page);
-            const sidebar = $('.sidebar', page);
-            if (!grid || !sidebar || !$('.category-list', page)) return;
-            const toolbar = $('.product-toolbar', page);
-            const countEl = toolbar && toolbar.firstElementChild;
-            const sortEl = toolbar && toolbar.children[1];
-            let selectedColor = null;
-
-            function recount() {
-                if (!countEl) return;
-                const visible = $$('.product-card', grid).filter(c => getComputedStyle(c).display !== 'none').length;
-                const txt = countEl.textContent;
-                countEl.textContent = /\(\d+\)/.test(txt) ? txt.replace(/\(\d+\)/, '(' + visible + ')') : txt.trim() + ' (' + visible + ')';
-                let empty = $('.ck-empty', grid);
-                if (!visible && !empty) {
-                    empty = document.createElement('div');
-                    empty.className = 'ck-empty';
-                    empty.textContent = 'NO PIECES MATCH THESE FILTERS';
-                    grid.appendChild(empty);
-                } else if (visible && empty) empty.remove();
-            }
-            function applyColor() {
-                $$('.product-card', grid).forEach(card => {
-                    const ok = !selectedColor || $$('.product-colors .color-circle', card).some(c => getComputedStyle(c).backgroundColor === selectedColor);
-                    if (ok) card.removeAttribute('data-ck-color-hidden'); else card.setAttribute('data-ck-color-hidden', '');
-                });
-                recount();
-            }
-            // Colour swatches in the sidebar
-            const swatches = $$('.color-grid .color-circle', sidebar);
-            swatches.forEach(sw => sw.addEventListener('click', () => {
-                const on = !sw.classList.contains('ck-selected');
-                swatches.forEach(s => s.classList.remove('ck-selected'));
-                sw.classList.toggle('ck-selected', on);
-                selectedColor = on ? getComputedStyle(sw).backgroundColor : null;
-                applyColor();
-            }));
-            // Keep the count right after the existing category/size filters run
-            sidebar.addEventListener('click', e => {
-                if (e.target.closest('.category-list li, .size-box, .ph-arrows-clockwise')) setTimeout(recount, 0);
-            });
-            // Collapsible filter groups (chevrons)
-            $$('.filter-group', sidebar).forEach(group => {
-                const title = $('.filter-group-title', group);
-                if (!title) return;
-                title.addEventListener('click', e => {
-                    if (e.target.closest('.ph-arrows-clockwise')) return;
-                    group.classList.toggle('ck-collapsed');
-                });
-            });
-            // Sliders icon resets every filter
-            const sliders = $('.filter-header .fa-sliders', sidebar);
-            if (sliders) {
-                sliders.title = 'Reset all filters';
-                sliders.addEventListener('click', () => {
-                    const firstCat = $('.category-list li', sidebar);
-                    if (firstCat) firstCat.click();
-                    const activeSize = $('.size-box.active', sidebar);
-                    if (activeSize) activeSize.click();
-                    swatches.forEach(s => s.classList.remove('ck-selected'));
-                    selectedColor = null;
-                    applyColor();
-                    ckToast('Filters cleared.');
-                });
-            }
-            // Sort: NEWEST -> PRICE LOW TO HIGH -> PRICE HIGH TO LOW
-            if (sortEl && /SORT/i.test(sortEl.textContent)) {
-                const modes = ['NEWEST', 'PRICE: LOW TO HIGH', 'PRICE: HIGH TO LOW'];
-                let mode = 0;
-                const icon = $('i', sortEl);
-                sortEl.addEventListener('click', () => {
-                    mode = (mode + 1) % modes.length;
-                    sortEl.firstChild.textContent = 'SORT BY: ' + modes[mode] + ' ';
-                    if (icon && icon.parentElement !== sortEl) sortEl.appendChild(icon);
-                    const price = c => parsePrice(($('.product-price', c) || {}).innerText);
-                    const cards = $$('.product-card', grid);
-                    cards.forEach((c, i) => { if (c.dataset.order === undefined) c.dataset.order = i; });
-                    cards.sort((a, b) => mode === 1 ? price(a) - price(b) : mode === 2 ? price(b) - price(a) : a.dataset.order - b.dataset.order)
-                        .forEach(c => grid.appendChild(c));
-                });
-            }
-            recount();
-        });
-
-        // Shop page filter titles collapse too
-        $$('#page-shop .filter-section').forEach(sec => {
-            const t = $('.filter-title', sec);
-            if (t) t.addEventListener('click', e => { if (!e.target.closest('.ph-arrows-clockwise')) sec.classList.toggle('ck-collapsed'); });
-        });
-    });
+    // 7-8. Shop & category filters moved to covenkin-store.js
 
     // ---------------------------------------------------------------
     // 9. Product page: gallery thumbnails, colour names, details accordion, video
@@ -10298,69 +9921,7 @@ const COVENKIN_PRODUCT_VIDEO = 'hero.mp4';
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
 
-    // ---------------------------------------------------------------
-    // 12. Checkout: validation and an order confirmation (no page reload)
-    // ---------------------------------------------------------------
-    const checkout = document.getElementById('page-checkout');
-    if (checkout) {
-        const fields = $$('main input', checkout);
-        const byPh = ph => fields.find(i => (i.placeholder || '').toLowerCase() === ph);
-        const card = byPh('card number'), exp = byPh('mm / yy'), cvv = byPh('cvv'), pin = byPh('pin code');
-        if (card) { card.inputMode = 'numeric'; card.maxLength = 23; card.addEventListener('input', () => { card.value = card.value.replace(/\D/g, '').slice(0, 19).replace(/(.{4})/g, '$1 ').trim(); }); }
-        if (exp) { exp.inputMode = 'numeric'; exp.maxLength = 7; exp.addEventListener('input', () => { const d = exp.value.replace(/\D/g, '').slice(0, 4); exp.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d; }); }
-        if (cvv) { cvv.inputMode = 'numeric'; cvv.maxLength = 4; cvv.addEventListener('input', () => { cvv.value = cvv.value.replace(/\D/g, ''); }); }
-        if (pin) { pin.inputMode = 'numeric'; pin.maxLength = 6; pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, ''); }); }
-
-        function validCheckout() {
-            let firstBad = null;
-            const check = (input, bad) => { if (input && flagInvalid(input, bad) && !firstBad) firstBad = input; };
-            fields.forEach(i => check(i, i.value.trim() === ''));
-            check(pin, pin && !/^\d{6}$/.test(pin.value));
-            check(card, card && !/^\d{12,19}$/.test(card.value.replace(/\s/g, '')));
-            if (exp) {
-                const m = exp.value.match(/^(\d{2}) \/ (\d{2})$/);
-                const month = m ? +m[1] : 0;
-                check(exp, !m || month < 1 || month > 12);
-            }
-            check(cvv, cvv && !/^\d{3,4}$/.test(cvv.value));
-            if (firstBad) { firstBad.focus(); ckToast('Please check the highlighted details.'); return false; }
-            return true;
-        }
-        function clearCart() {
-            const items = $('.cart-items');
-            if (items) items.innerHTML = '<div style="text-align:center; padding: 3rem 0; color: #888; font-size: 0.8rem; letter-spacing: 0.1rem;">YOUR CART IS CURRENTLY EMPTY</div>';
-            const sub = document.getElementById('cart-subtotal'); if (sub) sub.innerText = '₹0.00';
-            const cs = document.getElementById('cart-cross-sell'); if (cs) cs.style.display = 'none';
-            if (typeof updateCartBadge === 'function') updateCartBadge();
-        }
-        window.processOrder = function (e) {
-            const btn = e && e.target ? e.target.closest('button') : $('.checkout-btn', checkout);
-            if (!$$('.cart-items .cart-item').length) { ckToast('Your cart is empty.'); navigate('page-categories'); return; }
-            if (!validCheckout()) return;
-            const label = btn.innerText;
-            btn.innerText = 'PROCESSING...';
-            btn.style.pointerEvents = 'none';
-            setTimeout(() => {
-                const total = (document.getElementById('checkout-total-final') || {}).innerText || '';
-                const orderNo = 'CK' + Date.now().toString().slice(-6);
-                const firstName = (fields[0] && fields[0].value.trim()) || 'there';
-                const m = makeModal('ck-order-modal',
-                    '<div class="ck-modal-box">' +
-                    '<div style="font-size:0.7rem; letter-spacing:0.2em; color:#c9ad96; margin-bottom:1rem;">ORDER CONFIRMED</div>' +
-                    '<h2 style="font-family:\'Playfair Display\', serif; font-weight:400; font-size:2rem; margin-bottom:1rem;">Thank you, ' + escapeHtml(firstName) + '.</h2>' +
-                    '<p style="color:#a0a0a0; font-size:0.85rem; line-height:1.6; margin-bottom:0.5rem;">Your order <strong style="color:#fff;">#' + orderNo + '</strong> (' + escapeHtml(total) + ') has been placed.</p>' +
-                    '<p style="color:#666; font-size:0.75rem; line-height:1.6; margin-bottom:2rem;">A confirmation will be sent once payments go live. This is a front-end preview, so no payment was taken.</p>' +
-                    '<button class="checkout-btn" type="button" id="ck-continue">CONTINUE SHOPPING</button>' +
-                    '</div>');
-                $('#ck-continue', m).addEventListener('click', () => { closeModal(m); navigate('page-home'); });
-                clearCart();
-                fields.forEach(i => { i.value = ''; i.classList.remove('ck-invalid'); });
-                btn.innerText = label;
-                btn.style.pointerEvents = '';
-                openModal(m);
-            }, 1200);
-        };
-    }
+    // 12. Checkout lives in covenkin-store.js
 
     // ---------------------------------------------------------------
     // 13. Escape closes whatever is open
@@ -10377,6 +9938,11 @@ const COVENKIN_PRODUCT_VIDEO = 'hero.mp4';
     });
 })();
 </script>
+
+<!-- Backend connection + storefront data layer (catalogue, accounts, orders) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="covenkin-store.js"></script>
 
 </body>
 </html>
