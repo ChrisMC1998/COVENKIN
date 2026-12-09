@@ -134,6 +134,28 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
 .img-tile .mv { position: absolute; bottom: 3px; left: 3px; background: rgba(0,0,0,0.75); color: #fff; border: none; font-size: 0.6rem; padding: 2px 5px; cursor: pointer; }
 .img-tile.main::after { content: 'MAIN'; position: absolute; bottom: 3px; right: 3px; background: var(--accent); color: #000; font-size: 0.55rem; padding: 1px 4px; font-weight: 600; }
 .img-tile.wide { width: 220px; }
+.audit { width: 100%; }
+.audit .audit-day td { background: #0d0d0e; color: var(--muted); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.55rem 0.6rem; }
+.audit .audit-row { cursor: pointer; } .audit .audit-row:hover td { background: #111113; }
+.audit .audit-more td { background: #0a0a0b; padding: 0.4rem 0.6rem 1rem; }
+.audit-diff { width: 100%; margin: 0.3rem 0 0.4rem; font-size: 0.78rem; }
+.audit-diff th { font-size: 0.62rem; } .audit-diff td { vertical-align: top; word-break: break-word; }
+.audit-diff td.was { color: #ff9a9a; } .audit-diff td.now { color: #8fe0b4; }
+.audit-meta { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); margin-top: 0.4rem; } .audit-meta a { color: var(--accent); }
+.audit-filters input[type=search] { flex: 1; min-width: 220px; }
+.dv-checks { display: grid; gap: 0.5rem; }
+.dv-check { display: grid; grid-template-columns: 14px 230px 1fr; gap: 0.7rem; align-items: center; padding: 0.6rem 0.8rem; border: 1px solid var(--line); background: #0c0c0d; }
+.dv-dot { width: 10px; height: 10px; border-radius: 50%; background: #444; box-shadow: 0 0 0 3px rgba(255,255,255,0.03); }
+.dv-check.ok .dv-dot { background: var(--ok); box-shadow: 0 0 10px rgba(76,207,138,0.5); } .dv-check.bad .dv-dot { background: var(--danger); box-shadow: 0 0 10px rgba(255,90,90,0.5); }
+.dv-check.bad .dv-res { color: var(--danger) !important; }
+.dv-counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.6rem; }
+.dv-count { border: 1px solid var(--line); padding: 0.7rem; } .dv-count b { display: block; font-size: 1.3rem; font-weight: 400; } .dv-count span { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.06em; }
+.dv-count.warn b { color: var(--warn); }
+table.kv td { padding: 0.45rem 0.2rem; } table.kv td:last-child { text-align: right; color: var(--text); }
+.dv-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; }
+.dv-links a { display: block; border: 1px solid var(--line); padding: 0.8rem; color: var(--text); text-decoration: none; font-size: 0.85rem; } .dv-links a:hover { border-color: var(--accent); }
+.dv-links a span { display: block; color: var(--muted); font-size: 0.7rem; margin-top: 0.25rem; }
+@media (max-width: 760px) { .dv-check { grid-template-columns: 14px 1fr; } .dv-check .dv-res { grid-column: 2; } }
 .pg-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
 .pg-img { display: flex; gap: 0.9rem; align-items: flex-start; border: 1px solid var(--line); padding: 0.7rem; background: #0c0c0c; }
 .pg-thumb { width: 96px; height: 120px; flex: 0 0 auto; background: #161616 center/cover no-repeat; border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.65rem; }
@@ -278,6 +300,8 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
     <div class="nav-item" data-view="subscribers">Subscribers</div>
     <div class="nav-item" data-view="pages">Pages &amp; Images</div>
     <div class="nav-item" data-view="settings">Site Settings</div>
+    <div class="nav-item" data-view="audit">Audit log</div>
+    <div class="nav-item" data-view="developer">Developer</div>
     <div class="nav-foot">
       <button class="btn small hidden" id="install-btn" style="width:100%; margin-bottom:0.8rem;">⬇ Install app</button>
       <div class="install-help hidden" id="install-help"></div>
@@ -362,6 +386,7 @@ async function enter(session) {
   }
   me = session.user;
   $('#who').textContent = me.email;
+  if (sessionStorage.getItem('ck_just_signed_in')) { sessionStorage.removeItem('ck_just_signed_in'); audit('sign_in', 'Signed in to the Command Center'); }
   $('#login-screen').classList.add('hidden');
   await pinGate();
   $('#app').classList.remove('hidden');
@@ -381,6 +406,7 @@ $('#login-btn').addEventListener('click', async () => {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   $('#login-btn').disabled = false;
   if (error) return loginMsg(error.message === 'Email not confirmed' ? 'Please confirm your email first (check your inbox), then sign in.' : error.message);
+  try { sessionStorage.setItem('ck_just_signed_in', '1'); } catch (e) {}
   enter(data.session);
 });
 $('#login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#login-btn').click(); });
@@ -400,7 +426,7 @@ $('#forgot-btn').addEventListener('click', async () => {
   if (error) return loginMsg(error.message);
   loginMsg('Password reset email sent.', true);
 });
-$('#logout-btn').addEventListener('click', async () => { await sb.auth.signOut(); sessionStorage.removeItem('ck_unlocked_until'); location.hash = ''; showLogin(); });
+$('#logout-btn').addEventListener('click', async () => { try { await audit('sign_out', 'Signed out of the Command Center'); } catch (e) {} await sb.auth.signOut(); sessionStorage.removeItem('ck_unlocked_until'); location.hash = ''; showLogin(); });
 
 sb.auth.onAuthStateChange(async (event, session) => {
   if (event === 'PASSWORD_RECOVERY') {
@@ -421,6 +447,7 @@ let current = null;
 function go(name) {
   if (!views[name]) name = 'dashboard';
   current = name;
+  if (typeof closeDrawer === 'function') closeDrawer();
   if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
   $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === name));
   $('#view').innerHTML = '<div class="empty">Loading…</div>';
@@ -1005,6 +1032,7 @@ views.subscribers = async function () {
 // SETTINGS
 // =====================================================================
 const SETTINGS_DEFAULTS = {
+  location: { ask: 'first_visit' },
   email: { owner_alerts: true, owner_to: 'covenkin@gmail.com', customer_emails: false, from: 'COVENKIN <onboarding@resend.dev>', reply_to: 'covenkin@gmail.com' },
   intro: { enabled: true, every_visit: true },
   store: { free_shipping_over: 999, shipping_fee: 99, cod_enabled: true, online_payments_enabled: false, low_stock_alert: 3 },
@@ -1046,6 +1074,8 @@ views.settings = async function () {
         ${cb('store', 'cod_enabled', 'Allow Cash on Delivery')}${cb('store', 'online_payments_enabled', 'Online payments (needs a Razorpay account to be connected)')}
         <h3 style="margin-top:1.4rem;">Announcement bar</h3>${cb('announcement', 'enabled', 'Show a bar at the top of the store')}${t('announcement', 'text', 'Text')}</div>
       <div class="panel"><h3>Contact details</h3>${t('contact', 'email', 'Email', 'email')}${t('contact', 'phone', 'Phone')}${t('contact', 'address', 'Studio address', 'textarea')}${t('contact', 'hours', 'Store hours', 'textarea')}</div>
+      <div class="panel"><h3>Visitor location</h3><p class="muted small" style="margin:-0.3rem 0 0.9rem;">The store asks visitors to share their location with a COVENKIN-styled card, then the browser's own prompt. Only the city, state and country are kept. They fill in checkout and show up in Performance → Visitor locations.</p>
+        <div class="field"><label class="f">When to ask</label><select data-k="location" data-f="ask">${[['first_visit', 'On the first visit'], ['checkout', 'Only at checkout'], ['never', 'Never ask']].map(([v, l]) => `<option value="${v}" ${S.location.ask === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
       <div class="panel"><h3>Order emails</h3><p class="muted small" style="margin:-0.3rem 0 0.9rem;">Sent through Resend the moment an order is placed. Customer confirmations need your own domain verified in Resend (e.g. orders@covenkin.com) set as the From address below.</p>${cb('email', 'owner_alerts', 'Email me about every new order')}${t('email', 'owner_to', 'Send new-order alerts to', 'email')}${cb('email', 'customer_emails', 'Send customers an order confirmation')}${t('email', 'from', 'From address (e.g. COVENKIN &lt;orders@covenkin.com&gt;)')}${t('email', 'reply_to', 'Customer replies go to', 'email')}</div>
       <div class="panel"><h3>Intro animation</h3><p class="muted small" style="margin:-0.3rem 0 0.9rem;">The 3-second shimmering COVENKIN logo on silk that plays when the store opens. Visitors can tap to skip it.</p>${cb('intro', 'enabled', 'Play the intro')}${cb('intro', 'every_visit', 'Play it on every visit and refresh (untick to play once per browsing session)')}</div>
       <div class="panel"><h3>Social links</h3>${t('social', 'instagram', 'Instagram URL', 'url')}${t('social', 'threads', 'Threads URL', 'url')}${t('social', 'facebook', 'Facebook URL', 'url')}${t('social', 'youtube', 'YouTube URL', 'url')}
@@ -1161,6 +1191,210 @@ views.pages = async function () {
 };
 
 // =====================================================================
+// LOCATION + AUDIT HELPERS (Command Center)
+// =====================================================================
+async function adminGeo() {
+  try { const c = JSON.parse(sessionStorage.getItem('ck_admin_geo') || 'null'); if (c) return c; } catch (e) {}
+  if (!('geolocation' in navigator)) return { location: 'unsupported' };
+  const pos = await new Promise((res) => navigator.geolocation.getCurrentPosition(res, () => res(null), { timeout: 12000, maximumAge: 600000 }));
+  if (!pos) { const d = { location: 'denied' }; sessionStorage.setItem('ck_admin_geo', JSON.stringify(d)); return d; }
+  const lat = +pos.coords.latitude.toFixed(3), lon = +pos.coords.longitude.toFixed(3);
+  const g = { lat, lon, accuracy_m: Math.round(pos.coords.accuracy) };
+  try {
+    const j = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
+    Object.assign(g, { city: j.city || j.locality || null, region: j.principalSubdivision || null, country: j.countryName || null });
+  } catch (e) {}
+  sessionStorage.setItem('ck_admin_geo', JSON.stringify(g));
+  return g;
+}
+function deviceInfo() {
+  const ua = navigator.userAgent;
+  const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Other';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : 'Browser';
+  const app = window.matchMedia && matchMedia('(display-mode: standalone)').matches ? ' (installed app)' : '';
+  return `${br} on ${os}${app}`;
+}
+async function audit(action, label) {
+  try {
+    const geo = await adminGeo();
+    await sb.rpc('log_admin_event', { p_action: action, p_label: label || null, p_meta: Object.assign({ device: deviceInfo() }, geo) });
+  } catch (e) { console.warn('audit', e); }
+}
+window.ckAudit = audit;
+
+// =====================================================================
+// AUDIT LOG
+// =====================================================================
+const AUDIT_ENTITY = { products: 'Product', categories: 'Category', discounts: 'Discount', orders: 'Order', site_settings: 'Setting', profiles: 'Account', messages: 'Message', subscribers: 'Subscriber', blocklist: 'Blocklist', command_center: 'Command Center' };
+const AUDIT_ACTION = {
+  created: ['Created', 'ok'], updated: ['Changed', 'acc'], deleted: ['Deleted', 'bad'],
+  sign_in: ['Signed in', 'ok'], sign_out: ['Signed out', ''], unlocked: ['Unlocked with PIN', 'ok'], locked: ['Locked', ''],
+  pin_set: ['Set a new PIN', 'acc'], pin_failed: ['Wrong PIN', 'warn'], pin_lockout: ['PIN lock-out', 'bad'],
+  blocked_user: ['Blocked an account', 'bad'], unblocked_user: ['Unblocked an account', 'ok']
+};
+function auditWho(r) {
+  if (r.actor_role === 'admin') return `<b>${esc(r.actor_email || 'Admin')}</b><div class="muted small">Admin</div>`;
+  if (r.actor_role === 'customer') return `${esc(r.actor_email || 'Customer')}<div class="muted small">Customer</div>`;
+  if (r.actor_role === 'visitor') return `<span class="muted">Website visitor</span>`;
+  return `<span class="muted">System</span>`;
+}
+function auditWhat(r) {
+  const ent = AUDIT_ENTITY[r.entity] || r.entity || '';
+  if (r.entity === 'command_center') return esc(r.label || '');
+  if (r.entity === 'orders' && r.action === 'created') return `Order <b>#${esc(r.label)}</b> placed`;
+  if (r.entity === 'products' && r.action === 'updated' && r.changes && Object.keys(r.changes).length === 1 && r.changes.stock && r.actor_role !== 'admin') return `Stock of <b>${esc(r.label)}</b> (from an order)`;
+  return `${ent} <b>${esc(r.label || r.entity_id || '')}</b>`;
+}
+const auditVal = v => {
+  if (v == null || v === '') return '<span class="muted">empty</span>';
+  const s = typeof v === 'string' ? v : JSON.stringify(v);
+  return esc(s.length > 300 ? s.slice(0, 300) + '…' : s);
+};
+function auditDetails(r) {
+  const parts = [];
+  if (r.changes && r.action === 'updated') {
+    parts.push('<table class="audit-diff"><tr><th>Field</th><th>Before</th><th>After</th></tr>' +
+      Object.entries(r.changes).map(([k, [a, b]]) => `<tr><td>${esc(k.replace(/_/g, ' '))}</td><td class="was">${auditVal(a)}</td><td class="now">${auditVal(b)}</td></tr>`).join('') + '</table>');
+  } else if (r.changes) {
+    parts.push('<table class="audit-diff"><tr><th>Field</th><th colspan="2">' + (r.action === 'deleted' ? 'Value when deleted' : 'Value') + '</th></tr>' +
+      Object.entries(r.changes).filter(([k]) => !['id', 'created_at', 'updated_at'].includes(k)).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, ' '))}</td><td colspan="2">${auditVal(v)}</td></tr>`).join('') + '</table>');
+  }
+  if (r.meta) {
+    const m = r.meta, place = [m.city, m.region, m.country].filter(Boolean).join(', ');
+    parts.push(`<div class="audit-meta">${m.device ? `<span>🖥 ${esc(m.device)}</span>` : ''}${place ? `<span>📍 ${esc(place)}</span>` : m.location === 'denied' ? '<span>📍 Location not shared</span>' : ''}${m.lat != null ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${m.lat},${m.lon}">Open map ↗</a>` : ''}</div>`);
+  }
+  return parts.join('') || '<span class="muted small">No extra details.</span>';
+}
+views.audit = async function () {
+  const state = { q: '', who: 'all', entity: 'all', action: 'all', days: 30, rows: [], limit: 200 };
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Audit log</h1><p>Every change in the store and Command Center: who did it, when, from where, and exactly what changed.</p></div>
+      <button class="btn ghost" id="au-csv">Export CSV</button></div>
+    <div class="panel"><div class="toolbar audit-filters">
+      <input type="search" id="au-q" placeholder="Search: product, order #, email, setting…">
+      <select id="au-who"><option value="all">Everyone</option><option value="admin">Admins</option><option value="customer">Customers</option><option value="visitor">Website visitors</option><option value="system">System</option></select>
+      <select id="au-entity"><option value="all">Everything</option>${Object.entries(AUDIT_ENTITY).map(([k, v]) => `<option value="${k}">${v}s</option>`).join('')}</select>
+      <select id="au-action"><option value="all">All actions</option><option value="created">Created</option><option value="updated">Changed</option><option value="deleted">Deleted</option><option value="security">Sign-ins & security</option></select>
+      <select id="au-days"><option value="1">Today</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select>
+    </div>
+    <div id="au-list"><div class="empty">Loading…</div></div>
+    <div style="text-align:center;margin-top:1rem;"><button class="btn ghost small hidden" id="au-more">Load more</button></div></div>`;
+  async function load() {
+    let qy = sb.from('audit_log').select('*').gte('at', new Date(Date.now() - state.days * 864e5).toISOString()).order('at', { ascending: false }).limit(state.limit);
+    if (state.who !== 'all') qy = qy.eq('actor_role', state.who);
+    if (state.entity !== 'all') qy = qy.eq('entity', state.entity);
+    if (state.action === 'security') qy = qy.eq('entity', 'command_center');
+    else if (state.action !== 'all') qy = qy.eq('action', state.action);
+    if (state.q) { const t = state.q.replace(/[%,()]/g, ' ').trim(); qy = qy.or(`label.ilike.%${t}%,actor_email.ilike.%${t}%,entity_id.ilike.%${t}%,action.ilike.%${t}%`); }
+    state.rows = await q(qy);
+    render();
+  }
+  function render() {
+    const rows = state.rows;
+    $('#au-more').classList.toggle('hidden', rows.length < state.limit);
+    if (!rows.length) { $('#au-list').innerHTML = '<div class="empty">Nothing recorded for these filters yet.</div>'; return; }
+    let lastDay = '';
+    $('#au-list').innerHTML = '<table class="audit"><thead><tr><th style="width:110px;">When</th><th style="width:210px;">Who</th><th style="width:150px;">Action</th><th>What</th><th style="width:40px;"></th></tr></thead><tbody>' + rows.map((r, i) => {
+      const d = new Date(r.at), day = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const [an, ac] = AUDIT_ACTION[r.action] || [r.action, ''];
+      const head = day !== lastDay ? `<tr class="audit-day"><td colspan="5">${day}</td></tr>` : ''; lastDay = day;
+      return head + `<tr class="audit-row" data-i="${i}"><td class="muted small">${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td><td>${auditWho(r)}</td><td><span class="pill ${ac}">${esc(an)}</span></td><td>${auditWhat(r)}${r.changes && r.action === 'updated' ? `<div class="muted small">${Object.keys(r.changes).map(k => esc(k.replace(/_/g, ' '))).join(', ')}</div>` : ''}</td><td class="muted">▾</td></tr>
+        <tr class="audit-more hidden" id="au-d-${i}"><td></td><td colspan="4">${auditDetails(r)}</td></tr>`;
+    }).join('') + '</tbody></table>';
+    $$('.audit-row').forEach(tr => tr.addEventListener('click', () => $('#au-d-' + tr.dataset.i).classList.toggle('hidden')));
+  }
+  let tmr;
+  $('#au-q').addEventListener('input', e => { clearTimeout(tmr); tmr = setTimeout(() => { state.q = e.target.value.trim(); load(); }, 350); });
+  ['who', 'entity', 'action', 'days'].forEach(k => $('#au-' + k).addEventListener('change', e => { state[k] = k === 'days' ? +e.target.value : e.target.value; state.limit = 200; load(); }));
+  $('#au-more').addEventListener('click', () => { state.limit += 200; load(); });
+  $('#au-csv').addEventListener('click', () => {
+    const head = ['time', 'who', 'role', 'action', 'type', 'item', 'changed fields', 'location', 'device'];
+    const lines = state.rows.map(r => [new Date(r.at).toISOString(), r.actor_email || '', r.actor_role || '', r.action, r.entity || '', r.label || '',
+      r.changes && r.action === 'updated' ? Object.keys(r.changes).join(' | ') : '', r.meta ? [r.meta.city, r.meta.region, r.meta.country].filter(Boolean).join(' ') : '', (r.meta && r.meta.device) || '']);
+    const csv = [head, ...lines].map(l => l.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'covenkin-audit-log.csv'; a.click();
+  });
+  load();
+};
+
+// =====================================================================
+// DEVELOPER: backend health, blocking, tools
+// =====================================================================
+views.developer = async function () {
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Developer</h1><p>Check that every part of the backend is working, block people, and find the tools behind the store.</p></div>
+      <button class="btn" id="dv-run">Run all checks</button></div>
+    <div class="panel"><h3>System status</h3><div id="dv-checks" class="dv-checks"></div></div>
+    <div class="grid-2">
+      <div class="panel"><h3>Database at a glance</h3><div id="dv-counts"><div class="empty">Loading…</div></div></div>
+      <div class="panel"><h3>Recent activity</h3><div id="dv-recent"><div class="empty">Loading…</div></div></div>
+    </div>
+    <div class="panel"><h3>Block people</h3>
+      <p class="muted small" style="margin:-0.3rem 0 1rem;">Blocked emails and phone numbers can't place orders or send messages, even without an account. To block a signed-up account, use <a data-go="customers" style="cursor:pointer;text-decoration:underline;">Customers &amp; Admins</a>.</p>
+      <div class="row"><div class="field"><label class="f">Email or phone number</label><input type="text" id="bl-value" placeholder="name@example.com or 98765 43210"></div>
+        <div class="field"><label class="f">Reason (only you see this)</label><input type="text" id="bl-reason" placeholder="e.g. fake COD orders"></div></div>
+      <button class="btn danger small" id="bl-add">Block</button>
+      <div id="bl-list" style="margin-top:1rem;"></div>
+      <div id="bl-accounts" style="margin-top:1rem;"></div>
+    </div>
+    <div class="panel"><h3>Developer tools</h3><div class="dv-links">
+      <a target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/egzxbvzubvdejcfxmzev">Supabase dashboard ↗<span>Database, sign-ins, storage</span></a>
+      <a target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/egzxbvzubvdejcfxmzev/logs/explorer">Server logs ↗<span>Every request and error</span></a>
+      <a target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/egzxbvzubvdejcfxmzev/functions">Edge Functions ↗<span>The order-email sender</span></a>
+      <a target="_blank" rel="noopener" href="https://resend.com/emails">Resend: sent emails ↗<span>Delivery status of every email</span></a>
+      <a target="_blank" rel="noopener" href="https://github.com/ChrisMC1998/COVENKIN">GitHub code ↗<span>The website's source</span></a>
+      <a target="_blank" rel="noopener" href="https://github.com/ChrisMC1998/COVENKIN/actions">Deploys ↗<span>Each website update going live</span></a>
+      <a target="_blank" rel="noopener" href="https://pagespeed.web.dev/analysis?url=${encodeURIComponent(STORE_URL)}">PageSpeed ↗<span>Speed and SEO score</span></a>
+      <a data-go="audit" style="cursor:pointer;">Audit log<span>Who changed what</span></a>
+    </div></div>`;
+  $$('[data-go]', $('#view')).forEach(a => a.addEventListener('click', () => go(a.dataset.go)));
+
+  const CHECKS = [
+    ['api', 'Database & API', async () => { const t = performance.now(); const r = await sb.from('categories').select('id', { head: true, count: 'exact' }); if (r.error) throw r.error; return `${Math.round(performance.now() - t)} ms · ${r.count} categories`; }],
+    ['auth', 'Sign-in service', async () => { const { data, error } = await sb.auth.getUser(); if (error || !data.user) throw error || new Error('No session'); return 'Signed in as ' + data.user.email; }],
+    ['admin', 'Admin access & security rules', async () => { const { data, error } = await sb.rpc('admin_health'); if (error) throw error; window._ckHealth = data; return 'Server time ' + new Date(data.server_time).toLocaleTimeString('en-IN') + ' · database ' + data.db_size_mb + ' MB'; }],
+    ['storage', 'Image storage', async () => { const { error } = await sb.storage.from(BUCKET).list('', { limit: 1 }); if (error) throw error; return 'Uploads bucket reachable'; }],
+    ['realtime', 'Live alerts', async () => { const ch = sb.getChannels ? sb.getChannels() : []; const live = ch.find(c => c.topic && c.topic.includes('ck-admin-live')); if (!live) throw new Error('Not subscribed'); if (live.state !== 'joined') throw new Error('State: ' + live.state); return 'Listening for new orders and messages'; }],
+    ['email', 'Order email sender', async () => { const r = await fetch(`${window.COVENKIN_CONFIG.supabaseUrl}/functions/v1/order-email`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); if (r.status !== 400 && r.status !== 200) throw new Error('HTTP ' + r.status); const h = window._ckHealth && window._ckHealth.emails; return 'Running' + (h ? ` · ${h.sent_24h} sent today · ${h.background_calls_failed_24h} failed calls` : ''); }],
+    ['site', 'Live website', async () => { const t = performance.now(); const r = await fetch(STORE_URL + 'index.html', { cache: 'no-store', mode: 'no-cors' }); return `Responded in ${Math.round(performance.now() - t)} ms`; }]
+  ];
+  async function runChecks() {
+    $('#dv-checks').innerHTML = CHECKS.map(([id, name]) => `<div class="dv-check" id="dv-${id}"><span class="dv-dot"></span><b>${name}</b><span class="muted small dv-res">Checking…</span></div>`).join('');
+    for (const [id, , fn] of CHECKS) {
+      const el = $('#dv-' + id);
+      try { const res = await fn(); el.classList.add('ok'); $('.dv-res', el).textContent = res; }
+      catch (e) { el.classList.add('bad'); $('.dv-res', el).textContent = (e && e.message) || 'Failed'; }
+    }
+    renderHealth();
+  }
+  function renderHealth() {
+    const h = window._ckHealth; if (!h) { $('#dv-counts').innerHTML = '<div class="empty">Could not load.</div>'; return; }
+    const c = h.counts, L = (k, v, warn) => `<div class="dv-count ${warn ? 'warn' : ''}"><b>${num(v)}</b><span>${k}</span></div>`;
+    $('#dv-counts').innerHTML = '<div class="dv-counts">' + L('Products', c.products) + L('Live products', c.live_products) + L('Without photos', c.products_without_photos, c.products_without_photos > 0) + L('Sold out', c.out_of_stock, c.out_of_stock > 0) +
+      L('Categories', c.categories) + L('Orders', c.orders) + L('Customers', c.customers) + L('Admins', c.admins) + L('Blocked accounts', c.blocked_accounts) + L('Blocklist', c.blocklist) +
+      L('New messages', c.new_messages, c.new_messages > 0) + L('Visits today', c.events_24h) + L('Uploaded files', c.storage_files) + '</div>';
+    const ago = t => t ? fmtDate(t) : 'never';
+    $('#dv-recent').innerHTML = `<table class="kv"><tr><td>Last order</td><td>${ago(h.last_order_at)}</td></tr><tr><td>Last visitor activity</td><td>${ago(h.last_event_at)}</td></tr><tr><td>Last admin change</td><td>${ago(h.last_admin_change_at)}</td></tr><tr><td>Orders today</td><td>${h.emails.orders_24h}</td></tr><tr><td>Order emails sent today</td><td>${h.emails.sent_24h}</td></tr><tr><td>Failed background calls today</td><td>${h.emails.background_calls_failed_24h}</td></tr></table>`;
+  }
+  async function loadBlocks() {
+    const [list, accts] = await Promise.all([q(sb.from('blocklist').select('*').order('created_at', { ascending: false })), q(sb.from('profiles').select('id,email,full_name').eq('is_blocked', true))]);
+    $('#bl-list').innerHTML = list.length ? '<table><thead><tr><th>Blocked</th><th>Type</th><th>Reason</th><th>Since</th><th></th></tr></thead><tbody>' + list.map(b => `<tr><td><b>${esc(b.value)}</b></td><td>${b.kind}</td><td class="muted">${esc(b.reason || '')}</td><td class="muted small">${fmtDate(b.created_at)}</td><td style="text-align:right;"><button class="btn ghost small" data-unbl="${b.id}">Unblock</button></td></tr>`).join('') + '</tbody></table>' : '<div class="muted small">No emails or phone numbers are blocked.</div>';
+    $('#bl-accounts').innerHTML = accts.length ? '<div class="section-label">Blocked accounts</div>' + accts.map(a => `<div class="kv-row" style="margin-bottom:0.4rem;"><span>${esc(a.full_name || '')} <span class="muted">${esc(a.email || '')}</span></span><button class="btn ghost small" data-unacct="${a.id}">Unblock</button></div>`).join('') : '';
+    $$('[data-unbl]').forEach(b => b.addEventListener('click', async () => { await q(sb.from('blocklist').delete().eq('id', b.dataset.unbl), 'Unblocked.'); loadBlocks(); }));
+    $$('[data-unacct]').forEach(b => b.addEventListener('click', async () => { await q(sb.from('profiles').update({ is_blocked: false }).eq('id', b.dataset.unacct), 'Account unblocked.'); loadBlocks(); }));
+  }
+  $('#bl-add').addEventListener('click', async () => {
+    const v = $('#bl-value').value.trim(); if (!v) return toast('Type an email or phone number.', true);
+    const isEmail = v.includes('@');
+    if (!isEmail && v.replace(/\D/g, '').length < 10) return toast('That phone number looks too short.', true);
+    await q(sb.from('blocklist').insert({ kind: isEmail ? 'email' : 'phone', value: isEmail ? v.toLowerCase() : v, reason: $('#bl-reason').value.trim() || null }), 'Blocked. They can no longer order or message.');
+    $('#bl-value').value = ''; $('#bl-reason').value = ''; loadBlocks();
+  });
+  $('#dv-run').addEventListener('click', runChecks);
+  runChecks(); loadBlocks();
+};
+
+// =====================================================================
 // SHARED: store URL, analytics summary, PageSpeed
 // =====================================================================
 const STORE_URL = (() => { const u = location.href.split('#')[0].split('?')[0].replace(/admin\.html$/, ''); return /^https?:/.test(u) ? u : 'https://chrismc1998.github.io/COVENKIN/'; })();
@@ -1234,10 +1468,17 @@ views.performance = async function () {
         <div style="display:flex;gap:1.4rem;margin-bottom:1rem;">${['mobile', 'desktop', 'tablet'].map(k => `<div><div class="small muted" style="text-transform:capitalize;">${k}</div><div style="font-family:var(--serif);font-size:1.4rem;">${pct(dev[k] || 0, devTotal)}</div></div>`).join('')}</div>
         <div class="small muted" style="margin-bottom:0.4rem;">What people searched for</div>${(S.searches || []).length ? S.searches.map(s => `<span class="chip">${esc(s.term)} · ${s.n}</span>`).join(' ') : '<div class="muted small">No searches yet.</div>'}</div>
     </div>
+    <div class="panel"><h3>Visitor locations</h3><div id="perf-geo" class="muted small">Loading…</div></div>
     <div class="panel"><h3>Site speed &amp; quality (Google PageSpeed)</h3>
       <div class="toolbar"><button class="btn small" id="ps-mobile">Test on mobile</button><button class="btn ghost small" id="ps-desktop">Test on desktop</button></div>
       <div id="ps-box" class="muted small">Runs Google's free Lighthouse test on your live store and shows the scores here.</div></div>`;
   $('#perf-days').addEventListener('change', e => { sessionStorage.setItem('ck_perf_days', e.target.value); go('performance'); });
+  sb.rpc('visitor_locations', { p_days: days }).then(({ data: G, error }) => {
+    const box = $('#perf-geo'); if (!box) return;
+    if (error || !G) { box.textContent = 'Locations will appear once visitors share them.'; return; }
+    box.innerHTML = `<div class="small" style="margin-bottom:0.8rem;">${num(G.shared)} of ${num(G.visitors)} visitors shared their location (${pct(G.shared, G.visitors)}).</div>` +
+      miniTable(G.cities, [['City', r => esc(r.city || '—')], ['State', r => esc(r.region || '')], ['Country', r => esc(r.country || '')], ['Visitors', r => num(r.visitors)], ['Orders', r => num(r.purchases)]], 'No visitor has shared a location yet.');
+  });
   $('#ps-mobile').addEventListener('click', () => runPageSpeed($('#ps-box'), 'mobile'));
   $('#ps-desktop').addEventListener('click', () => runPageSpeed($('#ps-box'), 'desktop'));
 };
@@ -1482,6 +1723,7 @@ function pinPress(k) {
 }
 function pinUnlocked() {
   sessionStorage.setItem('ck_unlocked_until', String(Date.now() + LOCK_IDLE_MS));
+  try { audit(pinMode === 'confirm' ? 'pin_set' : 'unlocked', pinMode === 'confirm' ? 'Set a new Command Center PIN' : 'Opened the Command Center with PIN'); } catch (e) {}
   $('#pin-lock').classList.add('hidden'); $('#pin-lock').classList.remove('booting');
   if ('Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
   const r = pinResolve; pinResolve = null; if (r) r();
@@ -1494,6 +1736,7 @@ async function pinGate() {
   return new Promise(res => { pinResolve = res; });
 }
 function lockNow() {
+  try { audit('locked', 'Locked the Command Center'); } catch (e) {}
   sessionStorage.removeItem('ck_unlocked_until');
   $('#app').classList.add('hidden');
   pinGate().then(() => $('#app').classList.remove('hidden'));
