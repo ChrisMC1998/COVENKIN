@@ -468,6 +468,7 @@ window.addItemToCart = function (title, price, imgSrc, size, color, openDrawer) 
   CK.pendingProduct = null;
   if (p) price = p.price; // always the catalogue price
   baseAdd(title, price, imgSrc, size, color, openDrawer);
+  try { CKT.track('add_to_cart', { label: title, value: price, product_id: p && /^[0-9a-f-]{36}$/.test(p.id || '') ? p.id : null }); } catch (e) {}
   const rowId = `${title}-${size}`.replace(/\s+/g, '-').toLowerCase();
   const row = $(`.cart-items .cart-item[data-id="${CSS.escape(rowId)}"]`);
   if (row && p) { row.dataset.key = p.key; row.dataset.size = size; row.dataset.color = color || ''; }
@@ -498,6 +499,7 @@ document.addEventListener('click', e => {
   if (!card || e.target.closest('.add-cart-btn, .p-heart, .heart-icon')) return;
   const p = cardProduct(card); if (!p) return;
   CK.currentProduct = p;
+  try { CKT.track('product_view', { page: 'quick-view', product_id: /^[0-9a-f-]{36}$/.test(p.id || '') ? p.id : null, label: p.title, value: p.price }); } catch (e) {}
   const qvSizes = document.getElementById('qv-sizes');
   if (qvSizes) {
     qvSizes.innerHTML = sizeBoxes(p, '', 'selectQvSize(this)');
@@ -532,6 +534,7 @@ function fillProductPage(p) {
   });
   const badge = $('.badge', pdp); if (badge) { badge.textContent = p.badge || ''; badge.style.display = p.badge ? '' : 'none'; }
   const sub = $('.pdp-right .subtitle', pdp); if (sub) sub.textContent = p.description || 'Minimal design. Maximum impact.';
+  try { CKT.track('product_view', { page: 'page-product', product_id: /^[0-9a-f-]{36}$/.test(p.id || '') ? p.id : null, label: p.title, value: p.price }); } catch (e) {}
   try { setPageSeo(p.title, p.description || `${p.title} by COVENKIN. ₹${p.price}. ${p.categoryName || ''}`.trim(), p.images && p.images[0]); } catch (e) {}
   $('.title', pdp).innerText = p.title;
   $('.price', pdp).innerHTML = money2(p.price) + (p.compareAt ? ` <s class="ck-compare">${money(p.compareAt)}</s>` : '');
@@ -733,6 +736,7 @@ window.ckSignUp = async function () {
     const firstName = first.value.trim();
     [first, last, email, phone, pass].forEach(i => i.value = '');
     toast('Welcome to COVENKIN, ' + firstName + '.');
+    try { CKT.track('signup'); } catch (e) {}
     showAccount();
   } catch (err) { toast(err.message); }
   finally { btn.disabled = false; btn.textContent = 'CREATE ACCOUNT'; }
@@ -958,6 +962,7 @@ async function applyCode() {
 }
 const baseGoToCheckout = window.goToCheckout;
 window.goToCheckout = async function () {
+  try { CKT.track('begin_checkout', { page: 'page-checkout' }); } catch (e) {}
   baseGoToCheckout();
   if (!document.getElementById('page-checkout').classList.contains('active')) return;
   setupCheckout();
@@ -1021,6 +1026,7 @@ window.processOrder = async function (e) {
     Object.values(f).forEach(i => { i.value = ''; i.classList.remove('ck-invalid'); });
     const code = $('#ck-code'); if (code) code.value = '';
     const msg = $('#ck-code-msg'); if (msg) msg.textContent = '';
+    try { CKT.track('purchase', { label: String(result.order_number || ''), value: Number(result.total) || null }); } catch (e) {}
     showOrderPlaced(result, customer);
     if (CK.remote) { const fresh = await loadRemote(); if (fresh) renderAll(); }
   } catch (err) {
@@ -1079,6 +1085,7 @@ document.addEventListener('click', async e => {
   const source = btn.closest('#elegant-slide-in') ? 'welcome pop-up' : 'newsletter';
   if (sb) {
     const { error } = await sb.from('subscribers').insert({ contact: v, source });
+    try { CKT.track('subscribe', { label: source }); } catch (e) {}
     if (error && error.code !== '23505') console.warn('[COVENKIN] subscribe failed', error.message);
   }
   if (source === 'welcome pop-up') {
@@ -1196,6 +1203,40 @@ function ensureCategoryPages() {
   });
 }
 
+
+// ---------------------------------------------------------------------
+// Visitor analytics (first-party, no cookies banner needed: no personal data).
+// Feeds the Command Center's Performance and Marketing screens.
+// ---------------------------------------------------------------------
+const CKT = (() => {
+  let sid = sessionStorage.getItem('ck_sid');
+  if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/-/g, '').slice(0, 24); sessionStorage.setItem('ck_sid', sid); }
+  const qs = new URLSearchParams(location.search);
+  let utm = {};
+  try { utm = JSON.parse(localStorage.getItem('ck_utm') || '{}'); } catch (e) {}
+  if (qs.get('utm_source') || qs.get('utm_campaign')) {
+    utm = { utm_source: qs.get('utm_source') || '', utm_medium: qs.get('utm_medium') || '', utm_campaign: qs.get('utm_campaign') || '', at: Date.now() };
+    localStorage.setItem('ck_utm', JSON.stringify(utm));
+  }
+  if (utm.at && Date.now() - utm.at > 30 * 864e5) utm = {}; // first-touch campaign lasts 30 days
+  const ref = document.referrer && !document.referrer.startsWith(location.origin) ? document.referrer.slice(0, 300) : '';
+  const w = Math.min(screen.width, innerWidth);
+  const device = w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop';
+  const isBot = /bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent);
+  let lastPage = null;
+  function track(type, extra) {
+    if (!sb || isBot || location.protocol === 'file:') return;
+    const row = Object.assign({ session_id: sid, type, referrer: ref || null, device,
+      utm_source: (utm.utm_source || '').slice(0, 100) || null, utm_medium: (utm.utm_medium || '').slice(0, 100) || null, utm_campaign: (utm.utm_campaign || '').slice(0, 100) || null }, extra || {});
+    if (row.label) row.label = String(row.label).slice(0, 200);
+    if (row.page) row.page = String(row.page).slice(0, 120);
+    sb.from('events').insert(row).then(() => {}, () => {});
+  }
+  function page(id) { if (!id || id === lastPage) return; lastPage = id; track('page_view', { page: id }); }
+  return { track, page };
+})();
+window.ckTrack = CKT.track;
+
 // ---------------------------------------------------------------------
 // SEO: titles, descriptions, share image, structured data and analytics,
 // all controlled from Command Center > Site Settings > SEO.
@@ -1275,6 +1316,7 @@ if (typeof window.navigate === 'function' && !window.navigate.ckSeo) {
   const prevNavigate = window.navigate;
   window.navigate = function (id) {
     const r = prevNavigate.apply(this, arguments);
+    try { CKT.page(id); } catch (e) {}
     try { seoForPage(id); if (window.gtag && window.ckGaLoaded) gtag('event', 'page_view', { page_title: document.title, page_location: location.href.split('#')[0] + '#' + id }); } catch (e) {}
     return r;
   };
@@ -1316,6 +1358,12 @@ function spaceLogoC(root) {
 }
 window.ckSpaceLogoC = spaceLogoC;
 
+(function () {
+  const input = document.querySelector('#search-overlay input');
+  if (!input) return;
+  let t = null;
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { const v = input.value.trim(); if (v.length >= 3) { try { CKT.track('search', { label: v.toLowerCase() }); } catch (e) {} } }, 1500); });
+})();
 async function boot() {
   spaceLogoC();
   readStaticCatalogue();
@@ -1335,6 +1383,7 @@ async function boot() {
     const saved = cartRows();
     if (saved.length) { clearCart(); localStorage.setItem(CART_KEY, JSON.stringify(saved)); restoreCart(); }
   }
+  try { CKT.page((document.querySelector('.page-container.active') || {}).id || 'page-home'); } catch (e) {}
   document.documentElement.classList.add('ck-ready');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
