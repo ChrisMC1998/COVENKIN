@@ -532,6 +532,7 @@ function fillProductPage(p) {
   });
   const badge = $('.badge', pdp); if (badge) { badge.textContent = p.badge || ''; badge.style.display = p.badge ? '' : 'none'; }
   const sub = $('.pdp-right .subtitle', pdp); if (sub) sub.textContent = p.description || 'Minimal design. Maximum impact.';
+  try { setPageSeo(p.title, p.description || `${p.title} by COVENKIN. ₹${p.price}. ${p.categoryName || ''}`.trim(), p.images && p.images[0]); } catch (e) {}
   $('.title', pdp).innerText = p.title;
   $('.price', pdp).innerHTML = money2(p.price) + (p.compareAt ? ` <s class="ck-compare">${money(p.compareAt)}</s>` : '');
   const grid = $('.pdp-right .size-grid', pdp);
@@ -815,12 +816,13 @@ async function showAccount(tab) {
   const name = (CK.profile && CK.profile.full_name) || '';
   acc.style.display = 'flex';
   acc.innerHTML = `
-    <div class="profile-header" style="margin-bottom:1.2rem;"><h2>COVENKIN</h2><p>${name ? 'Hi ' + esc(name.split(' ')[0]) + '.' : 'Your account'} <span class="ck-acc-email">${esc((CK.profile && CK.profile.email) || '')}</span></p></div>
+    <div class="profile-header" style="margin-bottom:1.2rem;"><h2 aria-label="COVENKIN"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</h2><p>${name ? 'Hi ' + esc(name.split(' ')[0]) + '.' : 'Your account'} <span class="ck-acc-email">${esc((CK.profile && CK.profile.email) || '')}</span></p></div>
     <div class="ck-tabs"><button data-tab="orders">MY ORDERS</button><button data-tab="profile">PROFILE</button><button data-tab="wishlist">WISHLIST</button></div>
     <div id="ck-tab-body" class="ck-tab-body"></div>
     ${CK.profile && CK.profile.role === 'admin' ? '<a class="ck-link-btn" href="admin.html" style="display:block;margin-top:1rem;">OPEN COMMAND CENTER</a>' : ''}
     <button class="ck-link-btn" id="acc-signout" type="button" style="margin-top:1rem;">SIGN OUT</button>`;
   $('#acc-signout').addEventListener('click', signOut);
+  spaceLogoC(acc);
   $$('.ck-tabs button', acc).forEach(b => b.addEventListener('click', () => renderTab(b.dataset.tab)));
   renderTab(tab || 'orders');
 }
@@ -914,7 +916,7 @@ function setupCheckout() {
       <input type="text" id="ck-code" placeholder="Discount code" style="flex:1; background: transparent; border: 1px solid #222; color: #fff; padding: 1.2vh; font-size: 1.2vh; text-transform: uppercase;">
       <button type="button" id="ck-apply" style="background:#fff; color:#000; border:none; padding: 0 1.2vw; font-size:1.1vh; font-weight:600; letter-spacing:0.1vw; cursor:pointer;">APPLY</button></div>
     <div id="ck-code-msg" style="font-size:1.1vh; margin:-1vh 0 1.5vh; min-height:1.2vh;"></div>
-    <div id="ck-disc-row" style="display:none; justify-content: space-between; margin-bottom: 1vh; font-size: 1.3vh;"><span style="color:#888;">Discount <span id="ck-disc-code"></span></span><span id="ck-disc-amt" style="color:#c9ad96;"></span></div>`;
+    <div id="ck-disc-row" style="display:none; justify-content: space-between; margin-bottom: 1vh; font-size: 1.3vh;"><span style="color:#888;">Discount <span id="ck-disc-code"></span></span><span id="ck-disc-amt" style="color:#c8ccd2;"></span></div>`;
   summary.insertBefore(discBox, document.getElementById('checkout-subtotal').closest('div'));
   $('#ck-apply').addEventListener('click', applyCode);
   $('#ck-code').addEventListener('keydown', e => { if (e.key === 'Enter') applyCode(); });
@@ -1029,7 +1031,7 @@ function showOrderPlaced(o, customer) {
   let m = document.getElementById('ck-order-modal');
   if (!m) { m = document.createElement('div'); m.id = 'ck-order-modal'; m.className = 'ck-modal'; document.body.appendChild(m); }
   m.innerHTML = `<div class="ck-modal-box">
-    <div style="font-size:0.7rem; letter-spacing:0.2em; color:#c9ad96; margin-bottom:1rem;">ORDER CONFIRMED</div>
+    <div style="font-size:0.7rem; letter-spacing:0.2em; color:#c8ccd2; margin-bottom:1rem;">ORDER CONFIRMED</div>
     <h2 style="font-family:'Playfair Display', serif; font-weight:400; font-size:2rem; margin-bottom:1rem;">Thank you, ${esc(customer.name.split(' ')[0])}.</h2>
     <p style="color:#a0a0a0; font-size:0.85rem; line-height:1.6; margin-bottom:0.5rem;">Your order <strong style="color:#fff;">#${esc(o.order_number)}</strong> for ${money2(o.total)} has been placed.</p>
     <p style="color:#666; font-size:0.75rem; line-height:1.6; margin-bottom:2rem;">${CK.user ? 'You can follow it any time under My Orders in your account.' : 'Create an account with ' + esc(customer.email) + ' to follow your orders.'}</p>
@@ -1099,7 +1101,7 @@ function applySettings() {
       // Keep the logo C in front when the title starts with C (e.g. COVENKIN)
       const title = String(h.title).trim();
       t.setAttribute('aria-label', title);
-      t.innerHTML = /^c/i.test(title) ? '<img class="ck-hero-c" src="assets/logo-mark.png" alt="C">' + esc(title.slice(1)) : esc(title);
+      t.innerHTML = /^c/i.test(title) ? '<img class="ck-c ck-hero-c" src="assets/logo-mark.png" alt="C">' + esc(title.slice(1)) : esc(title);
     }
     const p = $('.hero-content p', home); if (p && h.tagline) p.innerHTML = esc(h.tagline).replace(/\n/g, '<br>');
     const b = $('.hero-content .btn', home); if (b && h.button_text) b.firstChild.textContent = h.button_text + ' ';
@@ -1146,7 +1148,176 @@ function applySettings() {
 // ---------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------
+
+
+// ---------------------------------------------------------------------
+// Categories created in the Command Center get their own store page and a
+// card on the "Explore categories" page automatically.
+// ---------------------------------------------------------------------
+function ensureCategoryPages() {
+  if (!CK.remote || !CK.categories) return;
+  const tpl = document.getElementById('page-men-shirts');
+  if (!tpl) return;
+  const sections = $$('#page-categories .category-section');
+  const sectionFor = d => d === 'women' ? sections[1] : d === 'combos' ? sections[2] : sections[0];
+  CK.categories.forEach(c => {
+    const id = 'page-' + c.slug;
+    if (!document.getElementById(id)) {
+      const page = tpl.cloneNode(true);
+      page.id = id;
+      page.classList.remove('active');
+      page.style.cssText = '';
+      const grid = $('.product-grid', page); if (grid) grid.innerHTML = '';
+      const list = $('.category-list', page); if (list) { delete list.dataset.ckBuilt; list.innerHTML = '<li class="active" data-sub="all">All ' + esc(c.name) + '</li>'; }
+      const crumb = $('.breadcrumbs span', page); if (crumb) crumb.textContent = c.name.toUpperCase();
+      const sub = $('.hero-sub', page); if (sub) sub.textContent = ({ men: "MEN'S", women: "WOMEN'S", intimate: 'INTIMATE', combos: "COUPLE'S", unisex: 'UNISEX' }[c.department] || '') + ' COLLECTION';
+      const h1 = $('.hero h1', page); if (h1) h1.textContent = c.name.toUpperCase();
+      const desc = $('.hero p', page); if (desc) desc.textContent = c.description || '';
+      const hero = $('.hero', page);
+      if (hero) hero.style.setProperty('background', `linear-gradient(to right, var(--bg-black) 35%, transparent), ${c.image_url ? `url('${String(c.image_url).replace(/'/g, '%27')}')` : '#151515'} center right/cover no-repeat`, 'important');
+      tpl.parentNode.insertBefore(page, tpl.nextSibling);
+    } else if (c.image_url) {
+      const hero = $('#' + CSS.escape(id) + ' .hero');
+      if (hero && !hero.closest('#page-home')) hero.style.setProperty('background', `linear-gradient(to right, var(--bg-black) 35%, transparent), url('${String(c.image_url).replace(/'/g, '%27')}') center right/cover no-repeat`, 'important');
+    }
+    const sec = sectionFor(c.department);
+    if (sec && c.department !== 'intimate' && !$(`.card[onclick*="navigate('${id}')"]`, document.getElementById('page-categories'))) {
+      const grid = $('.product-grid', sec), first = grid && $('.card', grid);
+      if (first) {
+        const card = first.cloneNode(true);
+        card.setAttribute('onclick', `navigate('${id}')`);
+        card.style.backgroundImage = c.image_url ? `url('${String(c.image_url).replace(/'/g, '%27')}')` : 'none';
+        if (!c.image_url) card.style.backgroundColor = '#151515';
+        const h3 = $('h3', card); if (h3) h3.textContent = c.name.toUpperCase();
+        const pp = $('.card-content p', card); if (pp) pp.textContent = c.description || '';
+        grid.appendChild(card);
+      }
+    }
+  });
+}
+
+// ---------------------------------------------------------------------
+// SEO: titles, descriptions, share image, structured data and analytics,
+// all controlled from Command Center > Site Settings > SEO.
+// ---------------------------------------------------------------------
+const PAGE_LABELS = {
+  'page-home': '', 'page-categories': 'Shop All Categories', 'page-shop': 'Shop', 'page-privacy': 'Privacy Policy', 'page-terms': 'Terms',
+  'page-intimate': 'Intimate', 'page-about': 'About', 'page-contact': 'Contact', 'page-combos': "Couple's Combos",
+  'page-checkout': 'Checkout', 'page-product': ''
+};
+function seoSettings() {
+  return Object.assign({
+    site_title: 'COVENKIN — Minimal. Timeless. Unisex.',
+    description: 'COVENKIN: minimal, timeless, unisex clothing for those who move different. Shop shirts, tees, hoodies, bottomwear, co-ord sets, intimates and couple\'s combos.',
+    keywords: '', share_image: 'assets/og-image.jpg', ga_id: '', brand: 'COVENKIN'
+  }, CK.settings.seo || {});
+}
+function setMeta(attr, key, content) {
+  let m = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!content) { if (m) m.remove(); return; }
+  if (!m) { m = document.createElement('meta'); m.setAttribute(attr, key); document.head.appendChild(m); }
+  m.setAttribute('content', content);
+}
+function absUrl(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
+function setPageSeo(title, description, image) {
+  const S = seoSettings();
+  const full = title ? `${title} | ${S.brand || 'COVENKIN'}` : S.site_title;
+  const desc = description || S.description;
+  document.title = full;
+  setMeta('name', 'description', desc);
+  setMeta('name', 'keywords', S.keywords);
+  setMeta('property', 'og:title', full);
+  setMeta('property', 'og:description', desc);
+  setMeta('property', 'og:image', absUrl(image || S.share_image));
+  setMeta('property', 'og:url', location.href.split('#')[0]);
+  setMeta('name', 'twitter:title', full);
+  setMeta('name', 'twitter:description', desc);
+  setMeta('name', 'twitter:image', absUrl(image || S.share_image));
+}
+function seoForPage(id) {
+  if (id === 'page-product') return; // set by fillProductPage
+  const cat = CK.categories && CK.categories.find(c => c.slug === id.replace(/^page-/, ''));
+  let label = PAGE_LABELS[id];
+  if (label === undefined) {
+    const sc = CK.products.find(p => p.pageSlug === id.replace(/^page-/, ''));
+    label = cat ? cat.name : (sc && sc.categoryName) || '';
+    if (cat && cat.department && !/combo/i.test(label)) label = (cat.department === 'women' ? "Women's " : cat.department === 'men' ? "Men's " : '') + label;
+  }
+  setPageSeo(label, cat && cat.description, cat && cat.image_url);
+}
+function applySeo() {
+  const S = seoSettings();
+  setPageSeo('', S.description);
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
+  link.href = location.href.split('#')[0].split('?')[0];
+  const C = CK.settings.contact || {}, So = CK.settings.social || {};
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'ClothingStore', name: S.brand || 'COVENKIN',
+    url: link.href, logo: absUrl('assets/icon-512.png'), image: absUrl(S.share_image), description: S.description,
+    email: C.email || undefined, telephone: C.phone || undefined,
+    address: C.address ? { '@type': 'PostalAddress', streetAddress: String(C.address).replace(/\n/g, ', '), addressCountry: 'IN' } : undefined,
+    sameAs: Object.values(So).filter(Boolean)
+  };
+  let tag = document.getElementById('ck-ld');
+  if (!tag) { tag = document.createElement('script'); tag.type = 'application/ld+json'; tag.id = 'ck-ld'; document.head.appendChild(tag); }
+  tag.textContent = JSON.stringify(ld);
+  if (S.ga_id && /^G-[A-Z0-9]+$/i.test(S.ga_id) && !window.ckGaLoaded) {
+    window.ckGaLoaded = true;
+    const g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(S.ga_id);
+    document.head.appendChild(g);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', S.ga_id);
+  }
+}
+if (typeof window.navigate === 'function' && !window.navigate.ckSeo) {
+  const prevNavigate = window.navigate;
+  window.navigate = function (id) {
+    const r = prevNavigate.apply(this, arguments);
+    try { seoForPage(id); if (window.gtag && window.ckGaLoaded) gtag('event', 'page_view', { page_title: document.title, page_location: location.href.split('#')[0] + '#' + id }); } catch (e) {}
+    return r;
+  };
+  window.navigate.ckSeo = true;
+}
+
+// ---------------------------------------------------------------------
+// Homepage collection cards and category cover images from the Command Center
+// ---------------------------------------------------------------------
+function applyHomeAndCategories() {
+  const cols = CK.settings.collections && CK.settings.collections.items;
+  if (Array.isArray(cols)) {
+    $$('#page-home .collection-card').forEach((card, i) => {
+      const c = cols[i]; if (!c) return;
+      if (c.image) card.style.backgroundImage = `url('${String(c.image).replace(/'/g, '%27')}')`;
+      const h = $('h3', card); if (h && c.title) h.textContent = c.title;
+      const pEl = $('p', card); if (pEl && c.text != null) pEl.textContent = c.text;
+      if (c.link) { card.style.cursor = 'pointer'; card.onclick = () => navigate(c.link); } else { card.style.cursor = ''; card.onclick = null; }
+    });
+  }
+  if (CK.remote && CK.categories && CK.categories.length) {
+    const bySlug = {}; CK.categories.forEach(c => bySlug[c.slug] = c);
+    $$('#page-categories .card[onclick]').forEach(card => {
+      const m = (card.getAttribute('onclick') || '').match(/navigate\('page-([^']+)'\)/); if (!m) return;
+      const c = bySlug[m[1]];
+      card.style.display = c ? '' : 'none';
+      if (c && c.image_url) card.style.backgroundImage = `url('${String(c.image_url).replace(/'/g, '%27')}')`;
+    });
+  }
+}
+
+// The logo C is an image, so it doesn't get the wordmark's letter-spacing:
+// give it the same gap the other letters have.
+function spaceLogoC(root) {
+  (root || document).querySelectorAll('img.ck-c').forEach(img => {
+    const ls = parseFloat(getComputedStyle(img.parentElement).letterSpacing) || 0;
+    img.style.marginRight = Math.max(ls, 2) + 'px';
+  });
+}
+window.ckSpaceLogoC = spaceLogoC;
+
 async function boot() {
+  spaceLogoC();
   readStaticCatalogue();
   renderAll();
   hookFullDetails();
@@ -1154,7 +1325,11 @@ async function boot() {
   refreshUser();
   const ok = await loadRemote();
   applySettings();
+  applySeo();
+  applyHomeAndCategories();
+  spaceLogoC();
   if (ok) {
+    ensureCategoryPages();
     renderAll();
     // re-link cart rows to live products & prices
     const saved = cartRows();

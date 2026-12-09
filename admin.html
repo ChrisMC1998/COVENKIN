@@ -6,9 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <title>COVENKIN — Command Center</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-    <link rel="manifest" href="site.webmanifest">
+    <link rel="manifest" href="admin.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Command Center">
     <meta name="theme-color" content="#050505">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,8 +31,7 @@ button { font-family: inherit; }
 /* Login */
 #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
 .login-box { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); padding: 3rem 2.5rem; }
-.wordmark::before { content: ''; display: block; height: 2.6rem; margin: 0 auto 0.7rem; background: url('assets/logo-mark.png') center / contain no-repeat; }
-aside.nav .wordmark::before { height: 2rem; background-position: left center; }
+img.ck-c { display: inline-block; height: 1.3em; width: auto; vertical-align: -0.3em; margin-right: 0.32em; }
 .wordmark { font-family: var(--serif); letter-spacing: 0.32em; font-size: 1.5rem; text-align: center; }
 .login-sub { text-align: center; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.2em; margin: 0.6rem 0 2rem; text-transform: uppercase; }
 .login-note { color: var(--muted); font-size: 0.8rem; line-height: 1.5; margin-bottom: 1.2rem; text-align: center; }
@@ -72,6 +72,7 @@ aside.nav .tag { color: var(--accent); font-size: 0.62rem; letter-spacing: 0.25e
 .nav-item .count { margin-left: auto; background: var(--accent); color: #000; font-size: 0.62rem; padding: 1px 7px; border-radius: 10px; font-weight: 600; }
 .nav-foot { margin-top: auto; padding: 1rem 1.4rem 0; border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
 .nav-foot .who { word-break: break-all; margin-bottom: 0.7rem; }
+.install-help { font-size: 0.7rem; line-height: 1.5; color: var(--muted); margin-bottom: 0.8rem; }
 main.content { padding: 2rem 2.4rem 4rem; min-width: 0; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
 .page-head h1 { font-family: var(--serif); font-weight: 400; font-size: 2rem; }
@@ -158,7 +159,12 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
 @media (max-width: 900px) {
   #app { grid-template-columns: 1fr; }
   aside.nav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 0.8rem; }
-  aside.nav .tag, .nav-foot { display: none; }
+  aside.nav .tag { display: none; }
+  .nav-foot { flex-basis: 100%; margin-top: 0.6rem; padding: 0.8rem 0.4rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .nav-foot .who { margin: 0; flex: 1; }
+  .nav-foot #install-btn { width: auto !important; margin: 0 !important; }
+  .nav-foot .install-help { flex-basis: 100%; margin: 0; }
+  .nav-foot a { margin: 0 !important; }
   .nav-item { padding: 0.5rem 0.7rem; border-left: none; }
   main.content { padding: 1.2rem; }
   .row, .row-3, .grid-2 { grid-template-columns: 1fr; }
@@ -170,7 +176,7 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
 <!-- ============ LOGIN ============ -->
 <section id="login-screen" class="hidden">
   <div class="login-box">
-    <div class="wordmark">COVENKIN</div>
+    <div class="wordmark" aria-label="COVENKIN"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
     <div class="login-sub">Command Center</div>
     <div id="setup-note" class="login-note hidden">No admin exists yet. Create the owner account with <b>covenkin@gmail.com</b>. It becomes the store admin.</div>
     <div class="field"><label class="f" for="login-email">Email</label><input type="email" id="login-email" autocomplete="username"></div>
@@ -187,7 +193,7 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
   <aside class="nav">
-    <div class="wordmark">COVENKIN</div>
+    <div class="wordmark" aria-label="COVENKIN"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
     <div class="tag">Command Center</div>
     <div class="nav-item" data-view="dashboard">Dashboard</div>
     <div class="nav-item" data-view="orders">Orders <span class="count hidden" id="nav-new-orders"></span></div>
@@ -199,6 +205,8 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
     <div class="nav-item" data-view="subscribers">Subscribers</div>
     <div class="nav-item" data-view="settings">Site Settings</div>
     <div class="nav-foot">
+      <button class="btn small hidden" id="install-btn" style="width:100%; margin-bottom:0.8rem;">⬇ Install app</button>
+      <div class="install-help hidden" id="install-help"></div>
       <div class="who" id="who"></div>
       <a href="index.html" target="_blank" style="display:block; margin-bottom:0.6rem;">View store ↗</a>
       <button class="btn ghost small" id="logout-btn">Sign out</button>
@@ -397,7 +405,7 @@ views.dashboard = async function () {
   const live = orders.filter(o => !['cancelled', 'returned'].includes(o.status));
   const revenue = live.reduce((s, o) => s + Number(o.total), 0);
   const pending = orders.filter(o => o.status === 'placed').length;
-  const lowStock = products.filter(p => p.is_active && Object.values(p.stock || {}).some(v => Number(v) <= 3));
+  const lowAt = 3; const lowStock = products.filter(p => p.is_active && Object.values(p.stock || {}).some(v => Number(v) <= lowAt));
   const noImage = products.filter(p => p.is_active && !(p.images || []).length);
   // last 14 days revenue bars
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (13 - i)); return d; });
@@ -747,7 +755,20 @@ async function openOrder(id) {
     </div>`,
     `<button class="btn danger" id="of-del" style="margin-right:auto;">Delete</button><button class="btn ghost" id="of-print">Print invoice</button><button class="btn" id="of-save">Save</button>`);
   $('#of-save').addEventListener('click', async () => {
-    await q(sb.from('orders').update({ status: $('#of-status').value, payment_status: $('#of-pay').value, tracking_number: $('#of-track').value.trim() || null, admin_notes: $('#of-notes').value.trim() || null }).eq('id', id), 'Order updated.');
+    const newStatus = $('#of-status').value;
+    const wasOpen = !['cancelled', 'returned'].includes(o.status), nowClosed = ['cancelled', 'returned'].includes(newStatus);
+    await q(sb.from('orders').update({ status: newStatus, payment_status: $('#of-pay').value, tracking_number: $('#of-track').value.trim() || null, admin_notes: $('#of-notes').value.trim() || null }).eq('id', id), 'Order updated.');
+    if (wasOpen && nowClosed && confirm('Put the items from this order back into stock?')) {
+      for (const it of (o.items || [])) {
+        if (!it.product_id) continue;
+        const { data: prod } = await sb.from('products').select('stock').eq('id', it.product_id).maybeSingle();
+        if (prod && prod.stock && it.size in prod.stock) {
+          prod.stock[it.size] = Number(prod.stock[it.size] || 0) + Number(it.qty || 0);
+          await sb.from('products').update({ stock: prod.stock }).eq('id', it.product_id);
+        }
+      }
+      toast('Items returned to stock.');
+    }
     closeDrawer(); refreshBadges(); if (current === 'orders' || current === 'dashboard') go(current);
   });
   $('#of-del').addEventListener('click', async () => {
@@ -901,9 +922,21 @@ const SETTINGS_DEFAULTS = {
   announcement: { enabled: false, text: 'FREE SHIPPING ON PREPAID ORDERS ABOVE ₹999' },
   contact: { email: 'covenkin@gmail.com', phone: '+91 98765 43210', address: 'Covenkin Studio\n2nd Floor, Whites Road,\nBandra West, Chennai – 600110', hours: 'Mon – Sat | 11AM – 7PM\nSunday | Closed' },
   social: { instagram: 'https://www.instagram.com/covenkin', threads: 'https://www.threads.net/@covenkin', facebook: 'https://www.facebook.com/covenkin', youtube: 'https://www.youtube.com/@covenkin' },
-  popup: { enabled: true, title: 'A Gift For You.', text: 'Unlock 10% off your first drop. Enter your email to claim your exclusive access.', code: 'WELCOME10', delay_seconds: 15 }
+  popup: { enabled: true, title: 'A Gift For You.', text: 'Unlock 10% off your first drop. Enter your email to claim your exclusive access.', code: 'WELCOME10', delay_seconds: 15 },
+  seo: { site_title: 'COVENKIN — Minimal. Timeless. Unisex.', description: "COVENKIN: minimal, timeless, unisex clothing for those who move different. Shop shirts, tees, hoodies, bottomwear, co-ord sets, intimates and couple's combos.", keywords: 'covenkin, unisex clothing, oversized tees, hoodies, co-ord sets, streetwear india', share_image: 'assets/og-image.jpg', ga_id: '', brand: 'COVENKIN' },
+  collections: { items: [
+    { title: 'ESSENTIALS', text: 'Clean. Comfortable. Everyday.', image: 'Page2.png', link: 'page-categories' },
+    { title: 'STREETWEAR', text: 'Bold fits for bold moves.', image: 'Page3.png', link: 'page-categories' },
+    { title: 'PREMIUM BASICS', text: 'Elevated. Effortless. Forever.', image: 'Page4.png', link: 'page-categories' }
+  ] }
 };
+function pageOptions(sel) {
+  const pages = [['', '(nothing)'], ['page-categories', 'All categories'], ['page-shop', 'Shop (all products)'], ['page-intimate', 'Intimate'], ['page-combos', "Couple's combos"], ['page-about', 'About'], ['page-contact', 'Contact']]
+    .concat((window.CK_ADMIN_CATS || []).map(c => ['page-' + c.slug, c.name + ' (' + c.department + ')']));
+  return pages.map(([v, l]) => `<option value="${esc(v)}" ${v === (sel || '') ? 'selected' : ''}>${esc(l)}</option>`).join('');
+}
 views.settings = async function () {
+  window.CK_ADMIN_CATS = await q(sb.from('categories').select('slug,name,department').order('department').order('sort_order'));
   const rows = await q(sb.from('site_settings').select('*'));
   const S = JSON.parse(JSON.stringify(SETTINGS_DEFAULTS));
   rows.forEach(r => { S[r.key] = Object.assign({}, S[r.key] || {}, r.value || {}); });
@@ -925,7 +958,39 @@ views.settings = async function () {
       <div class="panel"><h3>Contact details</h3>${t('contact', 'email', 'Email', 'email')}${t('contact', 'phone', 'Phone')}${t('contact', 'address', 'Studio address', 'textarea')}${t('contact', 'hours', 'Store hours', 'textarea')}</div>
       <div class="panel"><h3>Social links</h3>${t('social', 'instagram', 'Instagram URL', 'url')}${t('social', 'threads', 'Threads URL', 'url')}${t('social', 'facebook', 'Facebook URL', 'url')}${t('social', 'youtube', 'YouTube URL', 'url')}
         <h3 style="margin-top:1.4rem;">Welcome pop-up</h3>${cb('popup', 'enabled', 'Show the welcome offer pop-up')}${t('popup', 'title', 'Title')}${t('popup', 'text', 'Text', 'textarea')}${t('popup', 'code', 'Discount code given after sign-up')}${t('popup', 'delay_seconds', 'Show after (seconds)', 'number')}</div>
+      <div class="panel"><h3>SEO (Google &amp; sharing)</h3>
+        <p class="muted small" style="margin:-0.4rem 0 1rem;">How the store appears in Google results and when a link is shared on WhatsApp, Instagram or Facebook. Category and product pages get their own titles automatically.</p>
+        ${t('seo', 'site_title', 'Homepage title (about 50–60 characters)')}${t('seo', 'description', 'Description (about 150–160 characters)', 'textarea')}
+        <div class="muted small" id="seo-count" style="margin:-0.5rem 0 0.8rem;"></div>
+        ${t('seo', 'keywords', 'Keywords (comma separated)')}${t('seo', 'brand', 'Brand name added after page titles')}
+        <div class="field"><label class="f">Share image (1200×630)</label><div class="kv-row"><input type="text" data-k="seo" data-f="share_image" value="${esc(S.seo.share_image)}"><button class="btn ghost small" id="up-share" type="button">Upload</button></div></div>
+        ${t('seo', 'ga_id', 'Google Analytics 4 ID (G-XXXXXXX), optional')}
+        <label class="f">Google preview</label>
+        <div id="seo-preview" style="background:#fff; color:#202124; padding:0.9rem 1rem; border-radius:6px; font-family:Arial,sans-serif;"></div></div>
+      <div class="panel"><h3>Homepage collection cards</h3>
+        <p class="muted small" style="margin:-0.4rem 0 1rem;">The three image cards under the hero.</p>
+        ${S.collections.items.map((c, i) => `<div style="border-top:1px solid var(--line); padding-top:0.8rem; margin-top:0.8rem;">
+          <div class="field"><label class="f">Card ${i + 1} title</label><input type="text" data-col="${i}" data-cf="title" value="${esc(c.title)}"></div>
+          <div class="field"><label class="f">Text</label><input type="text" data-col="${i}" data-cf="text" value="${esc(c.text)}"></div>
+          <div class="field"><label class="f">Image</label><div class="kv-row"><input type="text" data-col="${i}" data-cf="image" value="${esc(c.image)}"><button class="btn ghost small up-col" data-i="${i}" type="button">Upload</button></div></div>
+          <div class="field"><label class="f">Opens</label><select data-col="${i}" data-cf="link">${pageOptions(c.link)}</select></div></div>`).join('')}</div>
     </div>`;
+  const seoPreview = () => {
+    const ti = $('[data-k="seo"][data-f="site_title"]').value, de = $('[data-k="seo"][data-f="description"]').value;
+    $('#seo-preview').innerHTML = `<div style="font-size:12px; color:#4d5156;">${esc(location.origin + location.pathname.replace(/admin\.html$/, ''))}</div><div style="font-size:18px; color:#1a0dab; margin:3px 0;">${esc(ti.length > 62 ? ti.slice(0, 60) + '…' : ti)}</div><div style="font-size:13px; line-height:1.45; color:#4d5156;">${esc(de.length > 162 ? de.slice(0, 160) + '…' : de)}</div>`;
+    $('#seo-count').textContent = `Title: ${ti.length} characters · Description: ${de.length} characters`;
+  };
+  $$('[data-k="seo"]').forEach(el => el.addEventListener('input', seoPreview)); seoPreview();
+  const imgFile = document.createElement('input'); imgFile.type = 'file'; imgFile.accept = 'image/*';
+  let imgTarget = null;
+  imgFile.addEventListener('change', async () => {
+    const f = imgFile.files[0]; if (!f || !imgTarget) return;
+    toast('Uploading ' + f.name + '…');
+    imgTarget.value = await uploadFile(f, 'site');
+    toast('Uploaded. Click "Save all settings" to publish.'); imgFile.value = '';
+  });
+  $('#up-share').addEventListener('click', () => { imgTarget = $('[data-k="seo"][data-f="share_image"]'); imgFile.click(); });
+  $$('.up-col').forEach(b => b.addEventListener('click', () => { imgTarget = $(`[data-col="${b.dataset.i}"][data-cf="image"]`); imgFile.click(); }));
   let uploadTarget = null;
   $('#up-video').addEventListener('click', () => { uploadTarget = 'video_url'; $('#hero-file').accept = 'video/mp4'; $('#hero-file').click(); });
   $('#up-poster').addEventListener('click', () => { uploadTarget = 'poster_url'; $('#hero-file').accept = 'image/*'; $('#hero-file').click(); });
@@ -940,10 +1005,38 @@ views.settings = async function () {
   });
   $('#st-save').addEventListener('click', async () => {
     $$('[data-k]').forEach(el => { S[el.dataset.k][el.dataset.f] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value; });
+    $$('[data-col]').forEach(el => { S.collections.items[+el.dataset.col][el.dataset.cf] = el.value; });
     const payload = Object.keys(S).map(key => ({ key, value: S[key], updated_at: new Date().toISOString() }));
     await q(sb.from('site_settings').upsert(payload), 'Settings saved. The store is updated.');
   });
 };
+})();
+
+// ---------------------------------------------------------------------
+// Install as an app (PC, Android, iPhone). The button disappears once installed.
+// ---------------------------------------------------------------------
+(function () {
+  const btn = document.getElementById('install-btn'), help = document.getElementById('install-help');
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let deferred = null;
+  const hide = () => { btn.classList.add('hidden'); help.classList.add('hidden'); };
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('admin-sw.js', { scope: './admin' }).catch(() => {});
+  if (standalone() || localStorage.getItem('ck_admin_installed') === '1' && !('onbeforeinstallprompt' in window)) return hide();
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.classList.remove('hidden'); });
+  window.addEventListener('appinstalled', () => { localStorage.setItem('ck_admin_installed', '1'); deferred = null; hide(); });
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) { btn.classList.remove('hidden'); }
+  btn.addEventListener('click', async () => {
+    if (deferred) {
+      deferred.prompt();
+      const { outcome } = await deferred.userChoice;
+      deferred = null;
+      if (outcome === 'accepted') { localStorage.setItem('ck_admin_installed', '1'); hide(); }
+      return;
+    }
+    help.textContent = ios ? 'Tap the Share button, then "Add to Home Screen".' : 'Use your browser menu and choose "Install app" or "Add to Home screen".';
+    help.classList.remove('hidden');
+  });
 })();
 </script>
 </body>

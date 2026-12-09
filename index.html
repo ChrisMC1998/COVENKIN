@@ -12,9 +12,19 @@
     <meta name="description" content="COVENKIN: minimal, timeless, unisex clothing for those who move different. Shop shirts, tees, hoodies, bottomwear, co-ord sets, intimates and couple's combos.">
     <meta property="og:title" content="COVENKIN — Minimal. Timeless. Unisex.">
     <meta property="og:description" content="Clothing for those who move different.">
-    <meta property="og:image" content="assets/og-image.jpg">
+    <meta name="keywords" content="covenkin, unisex clothing, oversized tees, hoodies, co-ord sets, streetwear india, minimal clothing">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://chrismc1998.github.io/COVENKIN/">
+    <meta property="og:site_name" content="COVENKIN">
+    <meta property="og:url" content="https://chrismc1998.github.io/COVENKIN/">
+    <meta property="og:image" content="https://chrismc1998.github.io/COVENKIN/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_IN">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://chrismc1998.github.io/COVENKIN/assets/og-image.jpg">
+    <script type="application/ld+json" id="ck-ld">{"@context":"https://schema.org","@type":"ClothingStore","name":"COVENKIN","url":"https://chrismc1998.github.io/COVENKIN/","logo":"https://chrismc1998.github.io/COVENKIN/assets/icon-512.png","image":"https://chrismc1998.github.io/COVENKIN/assets/og-image.jpg","description":"Minimal, timeless, unisex clothing for those who move different.","email":"covenkin@gmail.com"}</script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -528,7 +538,7 @@
         /* =========================================================
            PAGE 1: HOME (Scoped Styles)
            ========================================================= */
-        #page-home { max-width: 1600px; margin: 0 auto; left: 0; right: 0; background-color: var(--bg-black); }
+        #page-home { max-width: none; margin: 0; left: 0; right: 0; background-color: var(--bg-black); }
         #page-home header { position: absolute; top: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 2rem 4rem; z-index: 10; }
         #page-home .logo { font-size: 1.1rem; letter-spacing: 0.25rem; font-weight: 500; font-family: var(--font-serif); }
         #page-home nav ul { display: flex; list-style: none; gap: 3.5rem; }
@@ -570,7 +580,7 @@
         /* =========================================================
            PAGE 2: CATEGORIES (Scoped Styles)
            ========================================================= */
-        #page-categories { max-width: 1800px; margin: 0 auto; left: 0; right: 0; background-color: var(--bg-black); }
+        #page-categories { max-width: none; margin: 0; left: 0; right: 0; background-color: var(--bg-black); }
         #page-categories header { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
         #page-categories .logo { font-size: 1.1rem; letter-spacing: 0.25rem; font-weight: 500; font-family: var(--font-serif);}
         #page-categories nav ul { display: flex; list-style: none; gap: 3.5rem; }
@@ -3597,16 +3607,12 @@ navigate = function(targetPageId) {
         }
         #page-home .hero h1 { letter-spacing: 0.06em; }
 
-        /* ---- COVENKIN logo mark (silver C + star) next to every wordmark ---- */
-        .logo, .foot-logo { display: inline-flex !important; align-items: center; gap: 0.55em; }
-        .logo::before, .foot-logo::before, .profile-header h2::before {
-            content: ''; display: inline-block; width: 0.95em; height: 1.6em; flex-shrink: 0;
-            background: url('assets/logo-mark.png') center / contain no-repeat;
-        }
-        .profile-header h2::before { display: block; width: 100%; height: 3.2rem; margin-bottom: 0.8rem; }
+        /* ---- COVENKIN wordmark: the silver C + star logo is the first letter ---- */
+        img.ck-c { display: inline-block; height: 1.3em; width: auto; vertical-align: -0.3em; margin-right: 0.04em; border: 0; }
+        .profile-header h2 img.ck-c { height: 1.45em; }
         /* Hero title: the silver C mark stands in for the first letter */
         #page-home .hero-content h1 { display: flex; align-items: center; }
-        #page-home .hero-content h1 .ck-hero-c { height: 1.38em; width: auto; margin: 0 0.1em 0 -0.06em; flex-shrink: 0; }
+        #page-home .hero-content h1 img.ck-hero-c { vertical-align: 0; height: 1.38em; width: auto; margin: 0 0.1em 0 -0.06em; flex-shrink: 0; }
 
         /* Toast notifications */
         #ck-toast {
@@ -3675,7 +3681,7 @@ navigate = function(targetPageId) {
         .ck-acc-email { display: block; color: #666; font-size: 0.75rem; margin-top: 4px; }
         .ck-tabs { display: flex; border-bottom: 1px solid #222; margin-bottom: 1rem; }
         .ck-tabs button { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: #888; padding: 0.8rem 0; font-size: 0.7rem; letter-spacing: 0.12em; cursor: pointer; font-family: inherit; }
-        .ck-tabs button.active { color: #fff; border-bottom-color: #c9ad96; }
+        .ck-tabs button.active { color: #fff; border-bottom-color: #c8ccd2; }
         .ck-tab-body { min-height: 120px; }
         .ck-muted { color: #888; font-size: 0.8rem; }
         .ck-order { border: 1px solid #1f1f1f; margin-bottom: 0.7rem; }
@@ -3683,7 +3689,7 @@ navigate = function(targetPageId) {
         .ck-order-head:hover { background: #0f0f0f; }
         .ck-order-no { font-size: 0.85rem; letter-spacing: 0.08em; }
         .ck-order-meta { font-size: 0.72rem; color: #888; margin-top: 3px; }
-        .ck-order-status { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: #c9ad96; border: 1px solid #3a2f25; padding: 4px 8px; white-space: nowrap; }
+        .ck-order-status { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: #c8ccd2; border: 1px solid #3a3d42; padding: 4px 8px; white-space: nowrap; }
         .ck-order-status.ok { color: #4ccf8a; border-color: #1e4a33; } .ck-order-status.bad { color: #ff5a5a; border-color: #4a1f1f; }
         .ck-order-body { display: none; padding: 0 1rem 1rem; }
         .ck-order.open .ck-order-body { display: block; }
@@ -3691,7 +3697,7 @@ navigate = function(targetPageId) {
         .ck-track::before { content: ''; position: absolute; top: 6px; left: 6px; right: 6px; height: 1px; background: #2a2a2a; }
         .ck-step { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1; }
         .ck-step span { width: 13px; height: 13px; border-radius: 50%; background: #050505; border: 1px solid #444; z-index: 1; }
-        .ck-step.done span { background: #c9ad96; border-color: #c9ad96; }
+        .ck-step.done span { background: #c8ccd2; border-color: #c8ccd2; }
         .ck-step.current span { box-shadow: 0 0 0 4px rgba(201,173,150,0.2); }
         .ck-step em { font-style: normal; font-size: 0.6rem; color: #666; margin-top: 6px; letter-spacing: 0.04em; text-align: center; }
         .ck-step.done em { color: #ddd; }
@@ -3702,11 +3708,11 @@ navigate = function(targetPageId) {
         .ck-order-img { width: 38px; height: 48px; background: #151515 center/cover no-repeat; flex-shrink: 0; }
         .ck-pay { display: flex; flex-direction: column; gap: 1.2vh; }
         .ck-pay-opt { display: flex; gap: 1vw; align-items: flex-start; border: 1px solid #222; padding: 1.6vh 1.2vw; cursor: pointer; }
-        .ck-pay-opt input { accent-color: #c9ad96; margin-top: 3px; }
+        .ck-pay-opt input { accent-color: #c8ccd2; margin-top: 3px; }
         .ck-pay-opt b { display: block; font-size: 1.25vh; font-weight: 500; }
         .ck-pay-opt small { display: block; color: #888; font-size: 1.05vh; margin-top: 0.4vh; }
         .ck-pay-opt.ck-disabled { opacity: 0.45; cursor: not-allowed; }
-        #ck-announcement { position: fixed; top: 0; left: 0; right: 0; height: 30px; line-height: 30px; text-align: center; background: #c9ad96; color: #000; font-size: 0.68rem; letter-spacing: 0.18em; z-index: 200; font-family: 'Inter', sans-serif; }
+        #ck-announcement { position: fixed; top: 0; left: 0; right: 0; height: 30px; line-height: 30px; text-align: center; background: #c8ccd2; color: #000; font-size: 0.68rem; letter-spacing: 0.18em; z-index: 200; font-family: 'Inter', sans-serif; }
         body.ck-has-announcement .page-container { top: 30px; }
     </style>
 </head>
@@ -3737,7 +3743,7 @@ navigate = function(targetPageId) {
         
         <div id="login-view" style="display: flex; flex-direction: column;">
             <div class="profile-header">
-                <h2>COVENKIN</h2>
+                <h2><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</h2>
                 <p>Welcome back. Please sign in.</p>
             </div>
             <div class="profile-form">
@@ -3753,7 +3759,7 @@ navigate = function(targetPageId) {
 
         <div id="signup-view" style="display: none; flex-direction: column;">
             <div class="profile-header">
-                <h2>COVENKIN</h2>
+                <h2><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</h2>
                 <p>Join the movement. Create an account.</p>
             </div>
             <div class="profile-form">
@@ -3926,7 +3932,7 @@ function toggleFAQ(clickedElement) {
     
     <div id="page-home" class="page-container active">
         <header>
-            <div class="logo">COVENKIN</div>
+            <div class="logo"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')" class="active">HOME</a></li>
@@ -3961,7 +3967,7 @@ function toggleFAQ(clickedElement) {
 
                 <div class="hero-content">
                     <div class="hero-subhead">MINIMAL. TIMELESS. UNISEX.</div>
-                    <h1 aria-label="COVENKIN"><img class="ck-hero-c" src="assets/logo-mark.png" alt="C">OVENKIN</h1>
+                    <h1 aria-label="COVENKIN"><img class="ck-c ck-hero-c" src="assets/logo-mark.png" alt="C">OVENKIN</h1>
                     <p>CLOTHING FOR THOSE<br>WHO MOVE DIFFERENT.</p>
                     <a onclick="navigate('page-categories')" class="btn">EXPLORE COLLECTION <i class="ph-light ph-arrow-right"></i></a>
                 </div>
@@ -4011,7 +4017,7 @@ function toggleFAQ(clickedElement) {
 
 <div id="page-categories" class="page-container">
         <header>
-            <div class="logo">COVENKIN</div>
+            <div class="logo"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -4183,7 +4189,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-about" class="page-container">
         <header class="border-bottom">
-            <div class="logo serif-text">COVENKIN</div>
+            <div class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -4286,14 +4292,14 @@ function toggleFAQ(clickedElement) {
         </section>
 
         <div class="copyright-strip">
-            <div style="font-family: 'Playfair Display', serif; font-size: 1.2vh; color: #fff;">COVENKIN</div>
+            <div style="font-family: 'Playfair Display', serif; font-size: 1.2vh; color: #fff;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <div>© 2024 Covenkin. All rights reserved.</div>
         </div>
     </div>
 
     <div id="page-contact" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -4391,7 +4397,7 @@ function toggleFAQ(clickedElement) {
 
             <div class="image-col" style="width: 35%; background: url('Page18.png') center/cover no-repeat; position: relative; padding: 5vh 3vw;">
                 <div class="image-overlay-text">
-                    <h3 class="serif-text">COVENKIN</h3>
+                    <h3 class="serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</h3>
                     <p>ESTD. 2024</p>
                     <p>CHENNAI, INDIA</p>
                     <div class="line"></div>
@@ -4426,7 +4432,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-shop" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -4624,7 +4630,7 @@ function toggleFAQ(clickedElement) {
         </section>
 
         <footer>
-            <div class="foot-logo">COVENKIN</div>
+            <div class="foot-logo"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <div>Designed for those who move different.</div>
             <div class="foot-socials">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
@@ -4637,7 +4643,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-product" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -4829,7 +4835,7 @@ function toggleFAQ(clickedElement) {
 
 <div id="page-intimate" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -4938,7 +4944,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-intimate-tops" class="page-container intimate-subpage">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -5120,7 +5126,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-intimate-bottoms" class="page-container intimate-subpage">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -5302,7 +5308,7 @@ function toggleFAQ(clickedElement) {
 
     <div id="page-intimate-bottoms-men" class="page-container intimate-subpage">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')">SHOP</a>
@@ -6457,7 +6463,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S SHIRTS PAGE -->
 <div id="page-men-shirts" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -6640,7 +6646,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S T-SHIRTS PAGE -->
 <div id="page-men-tshirts" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -6824,7 +6830,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S HOODIES PAGE -->
 <div id="page-men-hoodies" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7006,7 +7012,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S BOTTOMWEAR PAGE -->
 <div id="page-men-bottomwear" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7189,7 +7195,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 <!-- MEN'S CO-ORD SETS PAGE -->
 <div id="page-men-cordsets" class="page-container mens-category-page">
     <header>
-        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;">COVENKIN</a>
+        <a onclick="navigate('page-home')" class="logo" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
         <nav>
             <ul>
                 <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7371,7 +7377,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
 <div id="page-checkout" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <div class="header-icons">
                 <i class="ph-light ph-x" style="cursor:pointer;" onclick="closeCheckout()"></i>
             </div>
@@ -7438,7 +7444,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Tops Page -->
     <div id="page-women-tops" class="page-container">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 3px; cursor: pointer; color: #fff;">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 3px; cursor: pointer; color: #fff;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             
             <nav>
                 <ul style="display: flex; list-style: none; gap: 3.5rem; margin: 0; padding: 0; align-items: center;">
@@ -7624,7 +7630,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Shirts Page -->
     <div id="page-women-shirts" class="page-container">
         <header>
-            <div class="logo">COVENKIN</div>
+            <div class="logo"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7808,7 +7814,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Sweatshirts & Hoodies Page -->
     <div id="page-women-hoodies" class="page-container">
         <header>
-            <div class="logo">COVENKIN</div>
+            <div class="logo"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -7991,7 +7997,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Bottomwear Page -->
     <div id="page-women-bottomwear" class="page-container">
         <header>
-            <div class="logo">COVENKIN</div>
+            <div class="logo"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -8174,7 +8180,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
     <!-- Women's Co-ord Sets Page -->
     <div id="page-women-cordsets" class="page-container">
         <header>
-            <div class="logo">COVENKIN</div>
+            <div class="logo"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
             <nav>
                 <ul>
                     <li><a onclick="navigate('page-home')">HOME</a></li>
@@ -8415,7 +8421,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
 <div class="page-container mens-category-page" id="page-combos">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8495,7 +8501,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
 <div class="page-container mens-category-page" id="page-combo-shirts">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8574,7 +8580,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-tshirts">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8653,7 +8659,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-hoodies">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8732,7 +8738,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-bottomwear">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -8811,7 +8817,7 @@ document.getElementById('overlay-backdrop').addEventListener('click', () => {
 
     <div class="page-container mens-category-page" id="page-combo-cordsets">
         <header class="border-bottom">
-            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;">COVENKIN</a>
+            <a onclick="navigate('page-home')" class="logo serif-text" style="cursor: pointer;"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</a>
             <nav>
                 <a onclick="navigate('page-home')">HOME</a>
                 <a onclick="navigate('page-categories')" class="active">SHOP</a>
@@ -9362,7 +9368,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 <h2>CONTACT</h2>
                 <p>For questions regarding these Terms & Conditions:<br>
                 Email: <a href="mailto:covenkin@gmail.com" style="color: #c9ad96; text-decoration: none;">covenkin@gmail.com</a><br>
-                Instagram: <a href="https://www.instagram.com/covenkin" target="_blank" rel="noopener" class="ck-social" data-social="instagram" style="color: #c9ad96; text-decoration: none;">@covenkin</a></p>
+                Instagram: <a href="https://www.instagram.com/covenkin" target="_blank" rel="noopener" class="ck-social" data-social="instagram" style="color: #c8ccd2; text-decoration: none;">@covenkin</a></p>
             </div>
         </div>
     </main>
@@ -9510,7 +9516,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 <h2>CONTACT US</h2>
                 <p>For privacy-related concerns or questions:<br>
                 Email: <a href="mailto:covenkin@gmail.com" style="color: #c9ad96; text-decoration: none;">covenkin@gmail.com</a><br>
-                Instagram: <a href="https://www.instagram.com/covenkin" target="_blank" rel="noopener" class="ck-social" data-social="instagram" style="color: #c9ad96; text-decoration: none;">@covenkin</a></p>
+                Instagram: <a href="https://www.instagram.com/covenkin" target="_blank" rel="noopener" class="ck-social" data-social="instagram" style="color: #c8ccd2; text-decoration: none;">@covenkin</a></p>
             </div>
         </div>
     </main>
