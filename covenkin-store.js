@@ -1161,6 +1161,13 @@ function applySettings() {
 // Categories created in the Command Center get their own store page and a
 // card on the "Explore categories" page automatically.
 // ---------------------------------------------------------------------
+// Dark overlay that sits on top of a category banner, matching each department's original look.
+function heroGrad(c) {
+  if (c.department === 'intimate') return window.CK_INT_GRAD || 'linear-gradient(to right, rgba(13, 13, 13, 0.9) 0%, rgba(13, 13, 13, 0.3) 45%, transparent 100%)';
+  if (c.department === 'combos') return 'linear-gradient(to right, #080808 10%, transparent)';
+  if (c.department === 'women') return 'linear-gradient(to right, #080808 35%, transparent)';
+  return 'linear-gradient(to right, var(--bg-black) 35%, transparent)';
+}
 function ensureCategoryPages() {
   if (!CK.remote || !CK.categories) return;
   const tpl = document.getElementById('page-men-shirts');
@@ -1181,11 +1188,12 @@ function ensureCategoryPages() {
       const h1 = $('.hero h1', page); if (h1) h1.textContent = c.name.toUpperCase();
       const desc = $('.hero p', page); if (desc) desc.textContent = c.description || '';
       const hero = $('.hero', page);
-      if (hero) hero.style.setProperty('background', `linear-gradient(to right, var(--bg-black) 35%, transparent), ${c.image_url ? `url('${String(c.image_url).replace(/'/g, '%27')}')` : '#151515'} center right/cover no-repeat`, 'important');
+      const heroImg = c.banner_url || c.image_url;
+      if (hero) hero.style.setProperty('background', `${heroGrad(c)}, ${heroImg ? `url('${String(heroImg).replace(/'/g, '%27')}')` : '#151515'} center right/cover no-repeat`, 'important');
       tpl.parentNode.insertBefore(page, tpl.nextSibling);
-    } else if (c.image_url) {
+    } else if (c.banner_url) {
       const hero = $('#' + CSS.escape(id) + ' .hero');
-      if (hero && !hero.closest('#page-home')) hero.style.setProperty('background', `linear-gradient(to right, var(--bg-black) 35%, transparent), url('${String(c.image_url).replace(/'/g, '%27')}') center right/cover no-repeat`, 'important');
+      if (hero && !hero.closest('#page-home')) hero.style.setProperty('background-image', `${heroGrad(c)}, url('${String(c.banner_url).replace(/'/g, '%27')}')`, 'important');
     }
     const sec = sectionFor(c.department);
     if (sec && c.department !== 'intimate' && !$(`.card[onclick*="navigate('${id}')"]`, document.getElementById('page-categories'))) {
@@ -1337,6 +1345,7 @@ function applyHomeAndCategories() {
       if (c.link) { card.style.cursor = 'pointer'; card.onclick = () => navigate(c.link); } else { card.style.cursor = ''; card.onclick = null; }
     });
   }
+  if (window.ckApplyPageContent && CK.settings.pages) { try { window.ckApplyPageContent(CK.settings.pages); } catch (e) { console.warn('page content', e); } }
   if (CK.remote && CK.categories && CK.categories.length) {
     const bySlug = {}; CK.categories.forEach(c => bySlug[c.slug] = c);
     $$('#page-categories .card[onclick]').forEach(card => {

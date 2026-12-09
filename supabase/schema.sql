@@ -560,3 +560,6 @@ do $$ begin
   begin alter publication supabase_realtime add table public.orders; exception when others then null; end;
   begin alter publication supabase_realtime add table public.messages; exception when others then null; end;
 end $$;
+
+-- Category banner (the wide picture at the top of a category page). image_url is the card on the Categories page.
+alter table public.categories add column if not exists banner_url text;

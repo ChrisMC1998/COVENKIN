@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script src="site-content.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
@@ -131,6 +132,18 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
 .img-tile .rm { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.75); color: #fff; border: none; width: 22px; height: 22px; cursor: pointer; }
 .img-tile .mv { position: absolute; bottom: 3px; left: 3px; background: rgba(0,0,0,0.75); color: #fff; border: none; font-size: 0.6rem; padding: 2px 5px; cursor: pointer; }
 .img-tile.main::after { content: 'MAIN'; position: absolute; bottom: 3px; right: 3px; background: var(--accent); color: #000; font-size: 0.55rem; padding: 1px 4px; font-weight: 600; }
+.img-tile.wide { width: 220px; }
+.pg-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.pg-img { display: flex; gap: 0.9rem; align-items: flex-start; border: 1px solid var(--line); padding: 0.7rem; background: #0c0c0c; }
+.pg-thumb { width: 96px; height: 120px; flex: 0 0 auto; background: #161616 center/cover no-repeat; border: 1px solid var(--line-2); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.65rem; }
+.pg-thumb.wide { width: 150px; height: 90px; }
+.pg-meta { flex: 1; min-width: 0; font-size: 0.82rem; }
+.pg-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.5rem 0; }
+.pg-url { width: 100%; font-size: 0.72rem !important; }
+.pg-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.5rem 1.2rem; }
+.pg-links a { cursor: pointer; color: var(--muted); font-size: 0.82rem; } .pg-links a:hover { color: var(--text); }
+.pg-jump { margin-bottom: 1rem; } .pg-jump .chip { cursor: pointer; }
+
 .upload-tile { width: 92px; height: 115px; border: 1px dashed var(--line-2); display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 0.7rem; cursor: pointer; padding: 0.4rem; }
 .upload-tile:hover { border-color: var(--accent); color: var(--text); }
 
@@ -261,6 +274,7 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
     <div class="nav-item" data-view="customers">Customers &amp; Admins</div>
     <div class="nav-item" data-view="messages">Messages <span class="count hidden" id="nav-new-msgs"></span></div>
     <div class="nav-item" data-view="subscribers">Subscribers</div>
+    <div class="nav-item" data-view="pages">Pages &amp; Images</div>
     <div class="nav-item" data-view="settings">Site Settings</div>
     <div class="nav-foot">
       <button class="btn small hidden" id="install-btn" style="width:100%; margin-bottom:0.8rem;">⬇ Install app</button>
@@ -712,7 +726,7 @@ views.categories = async function () {
 function editCategory(id) {
   const c = id ? catCache.find(x => x.id === id) : { name: '', slug: '', department: 'men', subcategories: [], description: '', image_url: '', sort_order: 0, is_active: true };
   let subs = [...(c.subcategories || [])];
-  let image = c.image_url || '';
+  let image = c.image_url || '', banner = c.banner_url || '';
   openDrawer(id ? 'Edit category' : 'New category', `
     <div class="row"><div class="field"><label class="f">Name</label><input type="text" id="cf-name" value="${esc(c.name)}"></div>
       <div class="field"><label class="f">Department</label><select id="cf-dept">${['men', 'women', 'intimate', 'combos', 'unisex'].map(d => `<option ${d === c.department ? 'selected' : ''}>${d}</option>`).join('')}</select></div></div>
@@ -723,8 +737,12 @@ function editCategory(id) {
     <div class="section-label">Sidebar filters (sub-categories)</div>
     <div class="chips" id="cf-subs"></div>
     <div class="kv-row"><input type="text" id="cf-sub-new" placeholder="e.g. Linen Shirts"><button class="btn ghost small" id="cf-sub-add" type="button">Add</button></div>
-    <div class="section-label">Cover image</div>
+    <div class="section-label">Card image</div>
+    <div class="muted small" style="margin:-0.3rem 0 0.6rem;">The tile for this category on the Categories page.</div>
     <div class="img-grid" id="cf-img"></div><input type="file" id="cf-file" accept="image/*" class="hidden">
+    <div class="section-label">Banner image</div>
+    <div class="muted small" style="margin:-0.3rem 0 0.6rem;">The wide picture at the top of this category's own page. A wide (landscape) photo works best.</div>
+    <div class="img-grid" id="cf-ban"></div><input type="file" id="cf-ban-file" accept="image/*" class="hidden">
     <div class="section-label">Visibility</div>
     <label class="check"><input type="checkbox" id="cf-active" ${c.is_active ? 'checked' : ''}> Live in store</label>`,
     `${id ? '<button class="btn danger" id="cf-del" style="margin-right:auto;">Delete</button>' : ''}<button class="btn ghost" onclick="document.getElementById('drawer-close').click()">Cancel</button><button class="btn" id="cf-save">Save</button>`);
@@ -737,7 +755,13 @@ function editCategory(id) {
     if (image) $('#cf-rm').addEventListener('click', () => { image = ''; renderImg(); });
     $('#cf-up').addEventListener('click', () => $('#cf-file').click());
   };
-  renderSubs(); renderImg();
+  const renderBan = () => {
+    $('#cf-ban').innerHTML = (banner ? `<div class="img-tile wide" style="background-image:url('${esc(banner)}')"><button class="rm" id="cf-ban-rm">✕</button></div>` : '') + '<div class="upload-tile" id="cf-ban-up">' + (banner ? 'Replace' : '+ Upload') + '</div>';
+    if (banner) $('#cf-ban-rm').addEventListener('click', () => { banner = ''; renderBan(); });
+    $('#cf-ban-up').addEventListener('click', () => $('#cf-ban-file').click());
+  };
+  renderSubs(); renderImg(); renderBan();
+  $('#cf-ban-file').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { banner = await uploadFile(f, 'categories'); renderBan(); } e.target.value = ''; });
   const addSub = () => { const v = $('#cf-sub-new').value.trim(); if (v && !subs.includes(v)) subs.push(v); $('#cf-sub-new').value = ''; renderSubs(); };
   $('#cf-sub-add').addEventListener('click', addSub);
   $('#cf-sub-new').addEventListener('keydown', e => { if (e.key === 'Enter') addSub(); });
@@ -746,7 +770,7 @@ function editCategory(id) {
   $('#cf-slug').addEventListener('input', () => $('#cf-slug').dataset.t = '1');
   $('#cf-save').addEventListener('click', async () => {
     const row = { name: $('#cf-name').value.trim(), department: $('#cf-dept').value, slug: slugify($('#cf-slug').value), sort_order: parseInt($('#cf-sort').value || '0', 10),
-      description: $('#cf-desc').value.trim() || null, subcategories: subs, image_url: image || null, is_active: $('#cf-active').checked };
+      description: $('#cf-desc').value.trim() || null, subcategories: subs, image_url: image || null, banner_url: banner || null, is_active: $('#cf-active').checked };
     if (!row.name || !row.slug) return toast('Name and slug are required.', true);
     if (id) await q(sb.from('categories').update(row).eq('id', id), 'Category saved.');
     else await q(sb.from('categories').insert(row), 'Category created.');
@@ -1057,6 +1081,76 @@ views.settings = async function () {
     const payload = Object.keys(S).map(key => ({ key, value: S[key], updated_at: new Date().toISOString() }));
     await q(sb.from('site_settings').upsert(payload), 'Settings saved. The store is updated.');
   });
+};
+
+// =====================================================================
+// PAGES & IMAGES: every picture and line of copy on the store pages
+// =====================================================================
+views.pages = async function () {
+  const rows = await q(sb.from('site_settings').select('*').eq('key', 'pages'));
+  const saved = (rows[0] && rows[0].value) || {};
+  const groups = window.CK_PAGE_SLOTS || [];
+  const vals = {}; groups.forEach(g => g.slots.forEach(s => { vals[s.id] = saved[s.id] != null && String(saved[s.id]).trim() !== '' ? String(saved[s.id]) : s.def; }));
+  const imgTile = s => {
+    const v = vals[s.id], changed = v !== s.def;
+    return `<div class="pg-img" data-slot="${s.id}">
+      <div class="pg-thumb ${s.wide ? 'wide' : ''}" style="${v ? `background-image:url('${esc(v)}')` : ''}">${v ? '' : '<span>No image</span>'}</div>
+      <div class="pg-meta"><b>${esc(s.label)}</b>${changed ? ' <span class="pill acc">Changed</span>' : ''}
+        <div class="pg-btns"><button class="btn small" type="button" data-up="${s.id}">${v ? 'Replace' : 'Upload'}</button>${changed ? `<button class="btn ghost small" type="button" data-reset="${s.id}">Use original</button>` : ''}</div>
+        <input type="text" class="pg-url" data-url="${s.id}" value="${esc(v)}" placeholder="or paste an image link"></div></div>`;
+  };
+  const textField = s => {
+    const v = vals[s.id], long = s.type !== 'text' || v.length > 60;
+    return `<div class="field"><label class="f">${esc(s.label)}${s.type === 'heading' ? ' <span class="muted small">(press Enter for a new line)</span>' : ''}</label>${long
+      ? `<textarea data-txt="${s.id}" rows="${Math.min(5, Math.max(2, Math.ceil(v.length / 70) + (v.split('\n').length - 1)))}">${esc(v)}</textarea>`
+      : `<input type="text" data-txt="${s.id}" value="${esc(v)}">`}</div>`;
+  };
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Pages &amp; Images</h1><p>Change every picture and every line of text on the store. Clear a box to go back to the original.</p></div>
+      <button class="btn" id="pg-save">Save all pages</button></div>
+    <div class="panel"><h3>Where everything else lives</h3>
+      <div class="pg-links">
+        <a data-go="settings">Home page video, hero text and the 3 homepage cards → <b>Site Settings</b></a>
+        <a data-go="categories">Category cards and each category page's banner → <b>Categories</b></a>
+        <a data-go="products">Product photos, names and prices → <b>Products</b></a>
+        <a data-go="settings">Email, phone, address, hours and social links → <b>Site Settings</b></a>
+        <a data-go="marketing">Announcement bar and welcome pop-up → <b>Marketing</b></a>
+        <a data-go="seo">Google titles, descriptions and share image → <b>SEO</b></a>
+      </div></div>
+    <div class="chips pg-jump">${groups.map(g => `<a class="chip" data-jump="${g.id}">${esc(g.page)}</a>`).join('')}</div>
+    ${groups.map(g => `<div class="panel" id="pg-${g.id}"><h3>${esc(g.page)}</h3>${g.note ? `<p class="muted small" style="margin:-0.4rem 0 1rem;">${esc(g.note)}</p>` : ''}
+      ${g.slots.some(s => s.type === 'image') ? `<div class="pg-imgs">${g.slots.filter(s => s.type === 'image').map(imgTile).join('')}</div>` : ''}
+      ${g.slots.filter(s => s.type !== 'image').map(textField).join('')}</div>`).join('')}
+    <input type="file" id="pg-file" accept="image/*" class="hidden">
+    <div style="text-align:right;"><button class="btn" id="pg-save-2">Save all pages</button></div>`;
+  const slotById = id => { for (const g of groups) for (const s of g.slots) if (s.id === id) return s; };
+  const collect = () => {
+    $$('[data-txt]').forEach(el => { vals[el.dataset.txt] = el.value; });
+    $$('[data-url]').forEach(el => { vals[el.dataset.url] = el.value.trim(); });
+  };
+  const redrawImg = id => { const box = $(`.pg-img[data-slot="${id}"]`); box.outerHTML = imgTile(slotById(id)); wireImgs(); };
+  let target = null;
+  function wireImgs() {
+    $$('[data-up]').forEach(b => b.onclick = () => { target = b.dataset.up; $('#pg-file').click(); });
+    $$('[data-reset]').forEach(b => b.onclick = () => { vals[b.dataset.reset] = slotById(b.dataset.reset).def; redrawImg(b.dataset.reset); });
+    $$('[data-url]').forEach(el => el.onchange = () => { vals[el.dataset.url] = el.value.trim() || slotById(el.dataset.url).def; redrawImg(el.dataset.url); });
+  }
+  wireImgs();
+  $('#pg-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f || !target) return;
+    toast('Uploading…');
+    try { vals[target] = await uploadFile(f, 'pages'); redrawImg(target); toast('Uploaded. Press Save to put it live.'); } catch (err) { toast(err.message || 'Upload failed', true); }
+  });
+  $$('[data-jump]').forEach(a => a.addEventListener('click', () => $('#pg-' + a.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' })));
+  $$('.pg-links a').forEach(a => a.addEventListener('click', () => go(a.dataset.go)));
+  const save = async () => {
+    collect();
+    const out = {};
+    groups.forEach(g => g.slots.forEach(s => { const v = String(vals[s.id] == null ? '' : vals[s.id]); if (v.trim() !== '' && v !== s.def) out[s.id] = v; }));
+    await q(sb.from('site_settings').upsert([{ key: 'pages', value: out, updated_at: new Date().toISOString() }]), 'Pages saved. The store is updated.');
+    go('pages');
+  };
+  $('#pg-save').addEventListener('click', save); $('#pg-save-2').addEventListener('click', save);
 };
 
 // =====================================================================
