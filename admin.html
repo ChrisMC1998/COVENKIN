@@ -89,6 +89,13 @@ main.content { padding: 2rem 2.4rem 4rem; min-width: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); padding: 1.3rem; margin-bottom: 1.4rem; }
 .panel h3 { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 1rem; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.grid-2 > .panel { margin-bottom: 0; min-width: 0; }
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.8rem; }
+.tools .tool { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--line); background: #0b0b0b; text-decoration: none; color: var(--text); }
+.tools .tool:hover { border-color: var(--accent); }
+.tools .tool b { font-weight: 500; font-size: 0.85rem; }
+.tools .tool span { font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+.panel table { width: 100%; }
 table { width: 100%; border-collapse: collapse; }
 .table-wrap { background: var(--panel); border: 1px solid var(--line); overflow-x: auto; }
 th { text-align: left; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -196,6 +203,9 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
     <div class="wordmark" aria-label="COVENKIN"><img class="ck-c" src="assets/logo-mark.png" alt="C">OVENKIN</div>
     <div class="tag">Command Center</div>
     <div class="nav-item" data-view="dashboard">Dashboard</div>
+    <div class="nav-item" data-view="performance">Performance</div>
+    <div class="nav-item" data-view="marketing">Marketing</div>
+    <div class="nav-item" data-view="seo">SEO</div>
     <div class="nav-item" data-view="orders">Orders <span class="count hidden" id="nav-new-orders"></span></div>
     <div class="nav-item" data-view="products">Products</div>
     <div class="nav-item" data-view="categories">Categories</div>
@@ -402,6 +412,7 @@ views.dashboard = async function () {
     q(sb.from('profiles').select('id', { count: 'exact', head: true })),
     q(sb.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'new'))
   ]);
+  const A = await sb.rpc('analytics_summary', { p_days: 30 }).then(r => r.data || {}, () => ({}));
   const live = orders.filter(o => !['cancelled', 'returned'].includes(o.status));
   const revenue = live.reduce((s, o) => s + Number(o.total), 0);
   const pending = orders.filter(o => o.status === 'placed').length;
@@ -416,6 +427,7 @@ views.dashboard = async function () {
       <div><button class="btn" onclick="location.hash='products'; ">+ Add product</button></div></div>
     <div class="stats">
       <div class="stat"><div class="k">Revenue (30d)</div><div class="v">${money(revenue)}</div><div class="s">${live.length} orders</div></div>
+      <div class="stat"><div class="k">Visitors (30d)</div><div class="v">${Number(A.visitors || 0).toLocaleString('en-IN')}</div><div class="s"><a href="#performance">See performance →</a></div></div>
       <div class="stat"><div class="k">To fulfil</div><div class="v">${pending}</div><div class="s">new orders waiting</div></div>
       <div class="stat"><div class="k">Products live</div><div class="v">${products.filter(p => p.is_active).length}</div><div class="s">${products.length} total</div></div>
       <div class="stat"><div class="k">Customers</div><div class="v">${customers.count || 0}</div><div class="s">${msgs.count || 0} unread messages</div></div>
@@ -958,15 +970,8 @@ views.settings = async function () {
       <div class="panel"><h3>Contact details</h3>${t('contact', 'email', 'Email', 'email')}${t('contact', 'phone', 'Phone')}${t('contact', 'address', 'Studio address', 'textarea')}${t('contact', 'hours', 'Store hours', 'textarea')}</div>
       <div class="panel"><h3>Social links</h3>${t('social', 'instagram', 'Instagram URL', 'url')}${t('social', 'threads', 'Threads URL', 'url')}${t('social', 'facebook', 'Facebook URL', 'url')}${t('social', 'youtube', 'YouTube URL', 'url')}
         <h3 style="margin-top:1.4rem;">Welcome pop-up</h3>${cb('popup', 'enabled', 'Show the welcome offer pop-up')}${t('popup', 'title', 'Title')}${t('popup', 'text', 'Text', 'textarea')}${t('popup', 'code', 'Discount code given after sign-up')}${t('popup', 'delay_seconds', 'Show after (seconds)', 'number')}</div>
-      <div class="panel"><h3>SEO (Google &amp; sharing)</h3>
-        <p class="muted small" style="margin:-0.4rem 0 1rem;">How the store appears in Google results and when a link is shared on WhatsApp, Instagram or Facebook. Category and product pages get their own titles automatically.</p>
-        ${t('seo', 'site_title', 'Homepage title (about 50–60 characters)')}${t('seo', 'description', 'Description (about 150–160 characters)', 'textarea')}
-        <div class="muted small" id="seo-count" style="margin:-0.5rem 0 0.8rem;"></div>
-        ${t('seo', 'keywords', 'Keywords (comma separated)')}${t('seo', 'brand', 'Brand name added after page titles')}
-        <div class="field"><label class="f">Share image (1200×630)</label><div class="kv-row"><input type="text" data-k="seo" data-f="share_image" value="${esc(S.seo.share_image)}"><button class="btn ghost small" id="up-share" type="button">Upload</button></div></div>
-        ${t('seo', 'ga_id', 'Google Analytics 4 ID (G-XXXXXXX), optional')}
-        <label class="f">Google preview</label>
-        <div id="seo-preview" style="background:#fff; color:#202124; padding:0.9rem 1rem; border-radius:6px; font-family:Arial,sans-serif;"></div></div>
+      <div class="panel"><h3>SEO, marketing &amp; performance</h3>
+        <p class="muted small" style="line-height:1.7;">Google title, description, share image and Analytics now live on the <a href="#seo">SEO</a> screen, with a checklist and free tools. Campaign links, promotions and audiences are on <a href="#marketing">Marketing</a>. Visitors, sales funnel and site speed are on <a href="#performance">Performance</a>.</p></div>
       <div class="panel"><h3>Homepage collection cards</h3>
         <p class="muted small" style="margin:-0.4rem 0 1rem;">The three image cards under the hero.</p>
         ${S.collections.items.map((c, i) => `<div style="border-top:1px solid var(--line); padding-top:0.8rem; margin-top:0.8rem;">
@@ -975,12 +980,6 @@ views.settings = async function () {
           <div class="field"><label class="f">Image</label><div class="kv-row"><input type="text" data-col="${i}" data-cf="image" value="${esc(c.image)}"><button class="btn ghost small up-col" data-i="${i}" type="button">Upload</button></div></div>
           <div class="field"><label class="f">Opens</label><select data-col="${i}" data-cf="link">${pageOptions(c.link)}</select></div></div>`).join('')}</div>
     </div>`;
-  const seoPreview = () => {
-    const ti = $('[data-k="seo"][data-f="site_title"]').value, de = $('[data-k="seo"][data-f="description"]').value;
-    $('#seo-preview').innerHTML = `<div style="font-size:12px; color:#4d5156;">${esc(location.origin + location.pathname.replace(/admin\.html$/, ''))}</div><div style="font-size:18px; color:#1a0dab; margin:3px 0;">${esc(ti.length > 62 ? ti.slice(0, 60) + '…' : ti)}</div><div style="font-size:13px; line-height:1.45; color:#4d5156;">${esc(de.length > 162 ? de.slice(0, 160) + '…' : de)}</div>`;
-    $('#seo-count').textContent = `Title: ${ti.length} characters · Description: ${de.length} characters`;
-  };
-  $$('[data-k="seo"]').forEach(el => el.addEventListener('input', seoPreview)); seoPreview();
   const imgFile = document.createElement('input'); imgFile.type = 'file'; imgFile.accept = 'image/*';
   let imgTarget = null;
   imgFile.addEventListener('change', async () => {
@@ -989,7 +988,6 @@ views.settings = async function () {
     imgTarget.value = await uploadFile(f, 'site');
     toast('Uploaded. Click "Save all settings" to publish.'); imgFile.value = '';
   });
-  $('#up-share').addEventListener('click', () => { imgTarget = $('[data-k="seo"][data-f="share_image"]'); imgFile.click(); });
   $$('.up-col').forEach(b => b.addEventListener('click', () => { imgTarget = $(`[data-col="${b.dataset.i}"][data-cf="image"]`); imgFile.click(); }));
   let uploadTarget = null;
   $('#up-video').addEventListener('click', () => { uploadTarget = 'video_url'; $('#hero-file').accept = 'video/mp4'; $('#hero-file').click(); });
@@ -1008,6 +1006,265 @@ views.settings = async function () {
     $$('[data-col]').forEach(el => { S.collections.items[+el.dataset.col][el.dataset.cf] = el.value; });
     const payload = Object.keys(S).map(key => ({ key, value: S[key], updated_at: new Date().toISOString() }));
     await q(sb.from('site_settings').upsert(payload), 'Settings saved. The store is updated.');
+  });
+};
+
+// =====================================================================
+// SHARED: store URL, analytics summary, PageSpeed
+// =====================================================================
+const STORE_URL = (() => { const u = location.href.split('#')[0].split('?')[0].replace(/admin\.html$/, ''); return /^https?:/.test(u) ? u : 'https://chrismc1998.github.io/COVENKIN/'; })();
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
+const num = n => Number(n || 0).toLocaleString('en-IN');
+async function summary(days) {
+  const { data, error } = await sb.rpc('analytics_summary', { p_days: days });
+  if (error) { toast(error.message, true); throw error; }
+  return data || {};
+}
+const PAGE_NAMES = { 'page-home': 'Home', 'page-categories': 'All categories', 'page-shop': 'Shop', 'page-intimate': 'Intimate', 'page-about': 'About', 'page-contact': 'Contact', 'page-checkout': 'Checkout', 'page-product': 'Product page', 'page-combos': "Couple's combos", 'page-privacy': 'Privacy', 'page-terms': 'Terms' };
+const pageName = id => PAGE_NAMES[id] || String(id || '').replace(/^page-/, '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+function miniTable(rows, cols, empty) {
+  if (!rows || !rows.length) return `<div class="empty">${empty || 'No data yet.'}</div>`;
+  return `<table><thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+async function runPageSpeed(box, strategy) {
+  box.innerHTML = `<div class="muted small">Running Google PageSpeed (${strategy}) on ${esc(STORE_URL)}… this takes 20–40 seconds.</div>`;
+  try {
+    const url = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + encodeURIComponent(STORE_URL) + '&strategy=' + strategy + ['performance', 'seo', 'accessibility', 'best-practices'].map(c => '&category=' + c).join('');
+    const r = await fetch(url); const j = await r.json();
+    if (!r.ok || !j.lighthouseResult) throw new Error((j.error && j.error.message) || 'PageSpeed did not answer');
+    const cats = j.lighthouseResult.categories, A = j.lighthouseResult.audits;
+    const score = c => Math.round((c && c.score || 0) * 100);
+    const col = v => v >= 90 ? 'var(--ok)' : v >= 50 ? 'var(--warn)' : 'var(--danger)';
+    const ring = (label, v) => `<div style="text-align:center;"><div style="width:74px;height:74px;border-radius:50%;border:4px solid ${col(v)};display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.5rem;margin:0 auto 0.4rem;">${v}</div><div class="small muted">${label}</div></div>`;
+    const m = k => A[k] ? esc(A[k].displayValue || '') : '—';
+    const opps = Object.values(A).filter(a => a.details && a.details.type === 'opportunity' && a.score !== null && a.score < 0.9).sort((a, b) => (b.details.overallSavingsMs || 0) - (a.details.overallSavingsMs || 0)).slice(0, 5);
+    box.innerHTML = `<div style="display:flex;gap:1.6rem;flex-wrap:wrap;margin-bottom:1rem;">${ring('Performance', score(cats.performance))}${ring('SEO', score(cats.seo))}${ring('Accessibility', score(cats.accessibility))}${ring('Best practices', score(cats['best-practices']))}</div>
+      <div class="small" style="line-height:1.9;">Largest content shows in <b>${m('largest-contentful-paint')}</b> · Layout shift <b>${m('cumulative-layout-shift')}</b> · Blocking time <b>${m('total-blocking-time')}</b> · First paint <b>${m('first-contentful-paint')}</b></div>
+      ${opps.length ? `<div class="section-label">Biggest speed wins</div>${opps.map(o => `<div class="small" style="padding:0.3rem 0;">• ${esc(o.title)}${o.details.overallSavingsMs ? ` <span class="muted">(save ~${(o.details.overallSavingsMs / 1000).toFixed(1)}s)</span>` : ''}</div>`).join('')}` : ''}
+      <div class="small muted" style="margin-top:0.8rem;">Full report: <a href="https://pagespeed.web.dev/analysis?url=${encodeURIComponent(STORE_URL)}" target="_blank" rel="noopener">pagespeed.web.dev ↗</a></div>`;
+  } catch (err) {
+    box.innerHTML = `<div class="small" style="color:var(--warn);">Google's free PageSpeed service is busy (${esc(err.message)}). Open the full test instead: <a href="https://pagespeed.web.dev/analysis?url=${encodeURIComponent(STORE_URL)}" target="_blank" rel="noopener">pagespeed.web.dev ↗</a></div>`;
+  }
+}
+
+// =====================================================================
+// PERFORMANCE (analytics)
+// =====================================================================
+views.performance = async function () {
+  const days = Number(sessionStorage.getItem('ck_perf_days') || 30);
+  const S = await summary(days);
+  const visitors = S.visitors || 0;
+  const funnel = [['Visitors', visitors], ['Viewed a product', null], ['Added to cart', S.add_to_cart], ['Started checkout', S.checkouts], ['Ordered', S.purchases]];
+  const daily = S.daily || [];
+  const dayList = [...Array(Math.min(days, 30))].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (Math.min(days, 30) - 1 - i)); return d.toISOString().slice(0, 10); });
+  const vByDay = Object.fromEntries(daily.map(d => [d.day, d.visitors]));
+  const maxV = Math.max(1, ...dayList.map(d => vByDay[d] || 0));
+  const dev = S.devices || {}; const devTotal = Object.values(dev).reduce((a, b) => a + b, 0);
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Performance</h1><p>Who visits, what they look at, and how many buy. Collected by the store itself, no setup needed.</p></div>
+      <div class="toolbar" style="margin:0;"><select id="perf-days">${[7, 30, 90].map(d => `<option value="${d}" ${d === days ? 'selected' : ''}>Last ${d} days</option>`).join('')}</select></div></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Visitors</div><div class="v">${num(visitors)}</div><div class="s">${num(S.page_views)} page views</div></div>
+      <div class="stat"><div class="k">Orders</div><div class="v">${num(S.orders)}</div><div class="s">${pct(S.purchases, visitors)} of visitors ordered</div></div>
+      <div class="stat"><div class="k">Revenue</div><div class="v">${money(S.revenue)}</div><div class="s">Avg order ${S.orders ? money(S.revenue / S.orders) : '—'}</div></div>
+      <div class="stat"><div class="k">Cart to order</div><div class="v">${pct(S.purchases, S.add_to_cart)}</div><div class="s">${num((S.add_to_cart || 0) - (S.purchases || 0))} carts not completed</div></div>
+    </div>
+    <div class="panel"><h3>Visitors per day</h3>
+      <div class="bars">${dayList.map(d => `<div class="b" style="height:${Math.max(2, (vByDay[d] || 0) / maxV * 100)}%"><em>${vByDay[d] || 0}</em><span>${d.slice(8)}/${d.slice(5, 7)}</span></div>`).join('')}</div><div style="height:18px"></div></div>
+    <div class="grid-2">
+      <div class="panel"><h3>Shopping funnel</h3>${funnel.filter(f => f[1] !== null).map(([l, v]) => `<div style="margin-bottom:0.7rem;"><div class="small" style="display:flex;justify-content:space-between;"><span>${l}</span><span>${num(v)} <span class="muted">${pct(v, visitors)}</span></span></div>
+        <div style="height:8px;background:#151515;margin-top:4px;"><div style="height:100%;width:${visitors ? Math.max(1, v / visitors * 100) : 0}%;background:var(--accent);"></div></div></div>`).join('')}
+        <div class="muted small">${num(S.product_views)} product views in total.</div></div>
+      <div class="panel"><h3>Where visitors come from</h3>${miniTable(S.sources, [['Source', r => esc(r.source)], ['Visitors', r => num(r.visitors)], ['Buyers', r => num(r.buyers)], ['Revenue', r => money(r.revenue)]], 'No visits recorded yet. Visits appear here as soon as people browse the store.')}</div>
+      <div class="panel"><h3>Most viewed pages</h3>${miniTable(S.top_pages, [['Page', r => esc(pageName(r.page))], ['Views', r => num(r.views)]])}</div>
+      <div class="panel"><h3>Most viewed products</h3>${miniTable(S.top_products, [['Product', r => esc(r.label)], ['Views', r => num(r.views)], ['People', r => num(r.people)]])}</div>
+      <div class="panel"><h3>Best sellers</h3>${miniTable(S.best_sellers, [['Product', r => esc(r.title)], ['Sold', r => num(r.qty)], ['Revenue', r => money(r.revenue)]], 'No orders in this period.')}</div>
+      <div class="panel"><h3>Devices &amp; searches</h3>
+        <div style="display:flex;gap:1.4rem;margin-bottom:1rem;">${['mobile', 'desktop', 'tablet'].map(k => `<div><div class="small muted" style="text-transform:capitalize;">${k}</div><div style="font-family:var(--serif);font-size:1.4rem;">${pct(dev[k] || 0, devTotal)}</div></div>`).join('')}</div>
+        <div class="small muted" style="margin-bottom:0.4rem;">What people searched for</div>${(S.searches || []).length ? S.searches.map(s => `<span class="chip">${esc(s.term)} · ${s.n}</span>`).join(' ') : '<div class="muted small">No searches yet.</div>'}</div>
+    </div>
+    <div class="panel"><h3>Site speed &amp; quality (Google PageSpeed)</h3>
+      <div class="toolbar"><button class="btn small" id="ps-mobile">Test on mobile</button><button class="btn ghost small" id="ps-desktop">Test on desktop</button></div>
+      <div id="ps-box" class="muted small">Runs Google's free Lighthouse test on your live store and shows the scores here.</div></div>`;
+  $('#perf-days').addEventListener('change', e => { sessionStorage.setItem('ck_perf_days', e.target.value); go('performance'); });
+  $('#ps-mobile').addEventListener('click', () => runPageSpeed($('#ps-box'), 'mobile'));
+  $('#ps-desktop').addEventListener('click', () => runPageSpeed($('#ps-box'), 'desktop'));
+};
+
+// =====================================================================
+// MARKETING
+// =====================================================================
+views.marketing = async function () {
+  window.CK_ADMIN_CATS = await q(sb.from('categories').select('slug,name,department').order('department').order('sort_order'));
+  const [S, subs, people, orders, settingsRows, prods] = await Promise.all([
+    summary(90), q(sb.from('subscribers').select('*').order('created_at', { ascending: false })),
+    q(sb.from('profiles').select('id, full_name, email, phone, role, created_at')), q(sb.from('orders').select('user_id, customer_name, email, phone, total, status, created_at')),
+    q(sb.from('site_settings').select('*')), q(sb.from('products').select('id, title, price, images, slug, category_id, is_active').eq('is_active', true).order('sort_order'))
+  ]);
+  const set = {}; settingsRows.forEach(r => set[r.key] = r.value || {});
+  const ann = Object.assign({}, SETTINGS_DEFAULTS.announcement, set.announcement), pop = Object.assign({}, SETTINGS_DEFAULTS.popup, set.popup);
+  const emails = [...new Set(subs.map(s => s.contact).filter(c => c.includes('@')).concat(people.map(p => p.email).filter(Boolean)).map(e => e.toLowerCase()))];
+  const phones = [...new Set(subs.map(s => s.contact).filter(c => !c.includes('@')).concat(people.map(p => p.phone).filter(Boolean), orders.map(o => o.phone).filter(Boolean)).map(p => p.replace(/[^\d+]/g, '')).filter(p => p.replace(/\D/g, '').length >= 10))];
+  const byCustomer = {};
+  orders.filter(o => !['cancelled', 'returned'].includes(o.status)).forEach(o => { const k = (o.email || o.phone || o.customer_name || '').toLowerCase(); if (!k) return; const c = byCustomer[k] = byCustomer[k] || { name: o.customer_name, email: o.email, phone: o.phone, n: 0, spend: 0, last: o.created_at }; c.n++; c.spend += Number(o.total); if (o.created_at > c.last) c.last = o.created_at; });
+  const top = Object.values(byCustomer).sort((a, b) => b.spend - a.spend).slice(0, 10);
+  const repeat = Object.values(byCustomer).filter(c => c.n > 1).length;
+  const pageOpts = pageOptions('').replace('<option value="" selected>(nothing)</option>', '<option value="">Homepage</option>');
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>Marketing</h1><p>Promote the store, track every campaign link, and reach your customers.</p></div></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Email audience</div><div class="v">${num(emails.length)}</div><div class="s">subscribers + accounts</div></div>
+      <div class="stat"><div class="k">WhatsApp audience</div><div class="v">${num(phones.length)}</div><div class="s">numbers on file</div></div>
+      <div class="stat"><div class="k">Customers who ordered</div><div class="v">${num(Object.keys(byCustomer).length)}</div><div class="s">${num(repeat)} came back for more</div></div>
+      <div class="stat"><div class="k">Campaign visitors (90d)</div><div class="v">${num((S.campaigns || []).reduce((a, c) => a + c.visitors, 0))}</div><div class="s">${(S.campaigns || []).length} campaigns</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel"><h3>Campaign link builder</h3>
+        <p class="muted small" style="margin:-0.4rem 0 1rem;">Make a trackable link for each post, ad, story or influencer. Visits and sales from it show up below and in Performance.</p>
+        <div class="field"><label class="f">Link goes to</label><select id="mk-page">${pageOpts}</select></div>
+        <div class="row-3"><div class="field"><label class="f">Where you post it</label><select id="mk-src">${['instagram', 'whatsapp', 'facebook', 'youtube', 'google', 'email', 'influencer', 'qr-code', 'other'].map(s => `<option>${s}</option>`).join('')}</select></div>
+          <div class="field"><label class="f">Type</label><select id="mk-med">${['social', 'story', 'bio', 'paid', 'message', 'email', 'print'].map(s => `<option>${s}</option>`).join('')}</select></div>
+          <div class="field"><label class="f">Campaign name</label><input type="text" id="mk-camp" placeholder="diwali-drop"></div></div>
+        <div class="field"><label class="f">Your link</label><div class="kv-row"><input type="text" id="mk-url" readonly><button class="btn small" id="mk-copy" type="button">Copy</button></div></div>
+        <div style="display:flex;gap:1rem;align-items:center;"><img id="mk-qr" alt="QR code" width="120" height="120" style="background:#fff;padding:6px;"><div class="small muted">QR code for posters, tags and packaging.<br><a id="mk-qr-dl" href="#" target="_blank" rel="noopener">Open large QR ↗</a></div></div></div>
+      <div class="panel"><h3>Campaign results (90 days)</h3>${miniTable(S.campaigns, [['Campaign', r => `<b>${esc(r.campaign)}</b><div class="muted small">${esc(r.source || '')} · ${esc(r.medium || '')}</div>`], ['Visitors', r => num(r.visitors)], ['Buyers', r => num(r.buyers)], ['Revenue', r => money(r.revenue)]], 'No campaign visits yet. Share a link from the builder to start tracking.')}</div>
+      <div class="panel"><h3>Promotions on the store</h3>
+        <label class="check" style="margin-bottom:0.6rem;"><input type="checkbox" id="mk-ann-on" ${ann.enabled ? 'checked' : ''}> Announcement bar</label>
+        <div class="field"><input type="text" id="mk-ann" value="${esc(ann.text)}" placeholder="FREE SHIPPING ABOVE ₹999"></div>
+        <label class="check" style="margin-bottom:0.6rem;"><input type="checkbox" id="mk-pop-on" ${pop.enabled !== false ? 'checked' : ''}> Welcome offer pop-up</label>
+        <div class="row"><div class="field"><label class="f">Pop-up title</label><input type="text" id="mk-pop-t" value="${esc(pop.title)}"></div><div class="field"><label class="f">Code it gives</label><input type="text" id="mk-pop-c" value="${esc(pop.code)}"></div></div>
+        <div class="toolbar"><button class="btn" id="mk-promo-save">Save promotions</button><button class="btn ghost" onclick="location.hash='discounts'">Manage discount codes</button></div></div>
+      <div class="panel"><h3>Reach your audience</h3>
+        <div class="field"><label class="f">Message</label><textarea id="mk-msg">New drop is live at COVENKIN. Use code ${esc(pop.code || 'WELCOME10')} for 10% off. ${esc(STORE_URL)}</textarea></div>
+        <div class="toolbar">
+          <a class="btn small" id="mk-wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <button class="btn ghost small" id="mk-copy-phones">Copy ${num(phones.length)} numbers</button>
+          <button class="btn ghost small" id="mk-copy-emails">Copy ${num(emails.length)} emails</button>
+          <a class="btn ghost small" id="mk-mail" target="_blank" rel="noopener">Email (BCC)</a></div>
+        <div class="muted small">Tip: paste the numbers into a WhatsApp Business broadcast list, or the emails into Gmail's BCC. Only message people who subscribed or bought from you.</div></div>
+      <div class="panel"><h3>Social post kit</h3>
+        <div class="field"><label class="f">Product</label><select id="mk-prod">${prods.map(p => `<option value="${p.id}">${esc(p.title)} · ${money(p.price)}</option>`).join('')}</select></div>
+        <div style="display:flex;gap:1rem;"><div id="mk-prod-img" style="width:110px;height:140px;background:#151515 center/cover;flex-shrink:0;"></div>
+          <div style="flex:1;"><textarea id="mk-caption" style="min-height:140px;"></textarea></div></div>
+        <div class="toolbar" style="margin-top:0.8rem;"><button class="btn small" id="mk-cap-copy">Copy caption</button><a class="btn ghost small" id="mk-img-dl" target="_blank" rel="noopener">Open photo</a>
+          <a class="btn ghost small" id="mk-fb" target="_blank" rel="noopener">Facebook</a><a class="btn ghost small" id="mk-pin" target="_blank" rel="noopener">Pinterest</a><a class="btn ghost small" id="mk-x" target="_blank" rel="noopener">X</a></div></div>
+      <div class="panel"><h3>Top customers</h3>${miniTable(top, [['Customer', r => `${esc(r.name || '')}<div class="muted small">${esc(r.email || r.phone || '')}</div>`], ['Orders', r => r.n], ['Spent', r => money(r.spend)], ['Last order', r => `<span class="small muted">${fmtDate(r.last)}</span>`]], 'No orders yet.')}
+        <div class="muted small" style="margin-top:0.6rem;">Thank your best customers with a personal code from Discounts.</div></div>
+    </div>`;
+  // link builder
+  const buildUrl = () => {
+    const pg = $('#mk-page').value, camp = slugify($('#mk-camp').value) || 'general';
+    const u = STORE_URL + '?utm_source=' + encodeURIComponent($('#mk-src').value) + '&utm_medium=' + encodeURIComponent($('#mk-med').value) + '&utm_campaign=' + encodeURIComponent(camp) + (pg ? '#' + pg : '');
+    $('#mk-url').value = u;
+    const qr = 'https://api.qrserver.com/v1/create-qr-code/?margin=0&size=';
+    $('#mk-qr').src = qr + '240x240&data=' + encodeURIComponent(u); $('#mk-qr-dl').href = qr + '1000x1000&data=' + encodeURIComponent(u);
+  };
+  ['#mk-page', '#mk-src', '#mk-med', '#mk-camp'].forEach(s => $(s).addEventListener('input', buildUrl)); buildUrl();
+  const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg || 'Copied.'), () => { prompt('Copy this:', t); });
+  $('#mk-copy').addEventListener('click', () => copy($('#mk-url').value, 'Link copied.'));
+  // promotions
+  $('#mk-promo-save').addEventListener('click', async () => {
+    const rows = [
+      { key: 'announcement', value: Object.assign({}, ann, { enabled: $('#mk-ann-on').checked, text: $('#mk-ann').value.trim() }), updated_at: new Date().toISOString() },
+      { key: 'popup', value: Object.assign({}, pop, { enabled: $('#mk-pop-on').checked, title: $('#mk-pop-t').value.trim(), code: $('#mk-pop-c').value.trim().toUpperCase() }), updated_at: new Date().toISOString() }];
+    await q(sb.from('site_settings').upsert(rows), 'Promotions saved. The store is updated.');
+  });
+  // outreach
+  const updOutreach = () => {
+    const m = $('#mk-msg').value;
+    $('#mk-wa').href = 'https://wa.me/?text=' + encodeURIComponent(m);
+    $('#mk-mail').href = 'mailto:?bcc=' + encodeURIComponent(emails.slice(0, 80).join(',')) + '&subject=' + encodeURIComponent('News from COVENKIN') + '&body=' + encodeURIComponent(m);
+  };
+  $('#mk-msg').addEventListener('input', updOutreach); updOutreach();
+  $('#mk-copy-phones').addEventListener('click', () => phones.length ? copy(phones.join('\n'), 'Numbers copied.') : toast('No numbers yet.'));
+  $('#mk-copy-emails').addEventListener('click', () => emails.length ? copy(emails.join(', '), 'Emails copied.') : toast('No emails yet.'));
+  // post kit
+  const abs = u => !u ? '' : /^https?:/.test(u) ? u : STORE_URL + u.replace(/^\.?\//, '');
+  const updPost = () => {
+    const p = prods.find(x => x.id === $('#mk-prod').value); if (!p) return;
+    const link = STORE_URL + '?utm_source=instagram&utm_medium=social&utm_campaign=' + encodeURIComponent(slugify(p.title));
+    const img = abs((p.images || [])[0]);
+    $('#mk-prod-img').style.backgroundImage = img ? `url('${img.replace(/'/g, '%27')}')` : 'none';
+    $('#mk-caption').value = `${p.title} — ${money(p.price)}\n\nMinimal. Timeless. Unisex. Made for those who move different.\n\nShop now: ${link}\n\n#covenkin #unisexfashion #streetwearindia #minimalstyle #ootd`;
+    $('#mk-img-dl').href = img || '#';
+    $('#mk-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
+    $('#mk-pin').href = 'https://pinterest.com/pin/create/button/?url=' + encodeURIComponent(link) + '&media=' + encodeURIComponent(img) + '&description=' + encodeURIComponent(p.title);
+    $('#mk-x').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(p.title + ' ' + link);
+  };
+  if (prods.length) { $('#mk-prod').addEventListener('change', updPost); updPost(); }
+  $('#mk-cap-copy').addEventListener('click', () => copy($('#mk-caption').value, 'Caption copied.'));
+};
+
+// =====================================================================
+// SEO
+// =====================================================================
+views.seo = async function () {
+  const [rows, prods, cats] = await Promise.all([q(sb.from('site_settings').select('*').eq('key', 'seo')), q(sb.from('products').select('id, title, description, images, is_active')), q(sb.from('categories').select('id, name, description, image_url, is_active'))]);
+  const seo = Object.assign({}, SETTINGS_DEFAULTS.seo, (rows[0] || {}).value || {});
+  const live = prods.filter(p => p.is_active);
+  const titles = {}; live.forEach(p => { const k = p.title.trim().toLowerCase(); titles[k] = (titles[k] || 0) + 1; });
+  const checks = [
+    [seo.site_title.length >= 30 && seo.site_title.length <= 65, 'Homepage title is a good length', `${seo.site_title.length} characters (aim for 30–65).`],
+    [seo.description.length >= 110 && seo.description.length <= 170, 'Homepage description is a good length', `${seo.description.length} characters (aim for 110–170).`],
+    [!!seo.share_image, 'Share image is set', 'Shown when your link is shared on WhatsApp, Instagram and Facebook.'],
+    [live.filter(p => !(p.description || '').trim()).length === 0, 'Every product has a description', `${live.filter(p => !(p.description || '').trim()).length} live products have none. Google uses it as the product's search snippet.`, 'products'],
+    [live.filter(p => !(p.images || []).length).length === 0, 'Every product has a photo', `${live.filter(p => !(p.images || []).length).length} live products have no photo. Google Images and shares need one.`, 'products'],
+    [Object.values(titles).every(n => n < 2), 'Product names are unique', `${Object.entries(titles).filter(([, n]) => n > 1).map(([t]) => t.toUpperCase()).join(', ') || 'none'} appear more than once.`, 'products'],
+    [cats.filter(c => c.is_active && !(c.description || '').trim()).length === 0, 'Every category has a description', `${cats.filter(c => c.is_active && !(c.description || '').trim()).length} categories have none. Used as the category page's search snippet.`, 'categories'],
+    [!!seo.ga_id, 'Google Analytics connected (optional)', 'Built-in Performance tracking already works. Add a GA4 ID if you also want Google Analytics.'],
+    [/github\.io/.test(STORE_URL) === false, 'Store has its own domain', 'A custom domain (e.g. covenkin.in) ranks and converts better than a github.io address. GitHub Pages supports it for free; you only buy the domain.']
+  ];
+  const passed = checks.filter(c => c[0]).length;
+  const T = (name, url, what) => `<a class="tool" href="${url}" target="_blank" rel="noopener"><b>${name} ↗</b><span>${what}</span></a>`;
+  const U = encodeURIComponent(STORE_URL);
+  $('#view').innerHTML = `
+    <div class="page-head"><div><h1>SEO</h1><p>How COVENKIN shows up on Google and when it's shared. Fix the checklist, then use the free tools below.</p></div><button class="btn" id="seo-save">Save SEO</button></div>
+    <div class="grid-2">
+      <div class="panel"><h3>Search &amp; share details</h3>
+        <div class="field"><label class="f">Homepage title</label><input type="text" id="seo-title" value="${esc(seo.site_title)}"></div>
+        <div class="field"><label class="f">Description</label><textarea id="seo-desc">${esc(seo.description)}</textarea></div>
+        <div class="muted small" id="seo-n" style="margin:-0.5rem 0 0.8rem;"></div>
+        <div class="field"><label class="f">Keywords (comma separated)</label><input type="text" id="seo-kw" value="${esc(seo.keywords)}"></div>
+        <div class="row"><div class="field"><label class="f">Brand after page titles</label><input type="text" id="seo-brand" value="${esc(seo.brand)}"></div>
+          <div class="field"><label class="f">Google Analytics 4 ID</label><input type="text" id="seo-ga" value="${esc(seo.ga_id)}" placeholder="G-XXXXXXX (optional)"></div></div>
+        <div class="field"><label class="f">Share image (1200×630)</label><div class="kv-row"><input type="text" id="seo-img" value="${esc(seo.share_image)}"><button class="btn ghost small" id="seo-up" type="button">Upload</button></div></div></div>
+      <div class="panel"><h3>Previews</h3>
+        <div class="small muted" style="margin-bottom:0.4rem;">Google</div><div id="seo-g" style="background:#fff;color:#202124;padding:0.9rem 1rem;border-radius:6px;font-family:Arial,sans-serif;margin-bottom:1.2rem;"></div>
+        <div class="small muted" style="margin-bottom:0.4rem;">WhatsApp / Facebook</div><div id="seo-s" style="background:#1f2c33;border-radius:8px;overflow:hidden;max-width:380px;font-family:Arial,sans-serif;"></div></div>
+    </div>
+    <div class="panel"><h3>SEO checklist · ${passed} of ${checks.length} done</h3>
+      ${checks.map(([ok, t, d, link]) => `<div style="display:flex;gap:0.8rem;padding:0.55rem 0;border-bottom:1px solid var(--line);"><span style="color:${ok ? 'var(--ok)' : 'var(--warn)'};">${ok ? '✓' : '!'}</span><div style="flex:1;"><div>${t}</div>${ok ? '' : `<div class="muted small">${esc(d)}</div>`}</div>${!ok && link ? `<a class="small" href="#${link}">Fix →</a>` : ''}</div>`).join('')}</div>
+    <div class="panel"><h3>Free tools for your store</h3>
+      <div class="tools">
+        ${T('Google Search Console', 'https://search.google.com/search-console/welcome', 'See your Google searches, clicks and indexing. Add the store, then submit sitemap.xml.')}
+        ${T('PageSpeed Insights', 'https://pagespeed.web.dev/analysis?url=' + U, 'Speed and quality scores for mobile and desktop.')}
+        ${T('Rich Results Test', 'https://search.google.com/test/rich-results?url=' + U, 'Checks the store information Google reads from your page.')}
+        ${T('Facebook Sharing Debugger', 'https://developers.facebook.com/tools/debug/?q=' + U, 'Preview and refresh how links look on Facebook, Instagram and WhatsApp.')}
+        ${T('Bing Webmaster Tools', 'https://www.bing.com/webmasters', 'Get listed on Bing and Yahoo too (can import from Search Console).')}
+        ${T('Google Business Profile', 'https://www.google.com/business/', 'Show COVENKIN on Google Maps and in local searches.')}
+        ${T('Google Merchant Center', 'https://merchants.google.com/', 'List your products for free in the Google Shopping tab.')}
+        ${T('Google Trends', 'https://trends.google.com/trends/explore?geo=IN&q=oversized%20t%20shirt,co-ord%20set,hoodie', 'Compare what people in India search for.')}
+        ${T('Schema Validator', 'https://validator.schema.org/#url=' + U, 'Validates the structured data on your page.')}
+        ${T('GTmetrix', 'https://gtmetrix.com/?url=' + U, 'A second opinion on load speed, with a waterfall.')}
+        ${T('Sitemap', STORE_URL + 'sitemap.xml', 'Your sitemap, ready to submit in Search Console.')}
+        ${T('Meta Business Suite', 'https://business.facebook.com/', 'Schedule Instagram and Facebook posts and run ads.')}
+      </div></div>`;
+  const upd = () => {
+    const t = $('#seo-title').value, d = $('#seo-desc').value, img = $('#seo-img').value;
+    const abs = /^https?:/.test(img) ? img : STORE_URL + img.replace(/^\.?\//, '');
+    $('#seo-g').innerHTML = `<div style="font-size:12px;color:#4d5156;">${esc(STORE_URL)}</div><div style="font-size:18px;color:#1a0dab;margin:3px 0;">${esc(t.length > 62 ? t.slice(0, 60) + '…' : t)}</div><div style="font-size:13px;line-height:1.45;color:#4d5156;">${esc(d.length > 162 ? d.slice(0, 160) + '…' : d)}</div>`;
+    $('#seo-s').innerHTML = `<div style="height:190px;background:#000 url('${esc(abs)}') center/cover;"></div><div style="padding:0.6rem 0.8rem;color:#e9edef;"><div style="font-size:13px;font-weight:bold;">${esc(t)}</div><div style="font-size:12px;color:#8696a0;margin-top:2px;">${esc(d.slice(0, 100))}${d.length > 100 ? '…' : ''}</div></div>`;
+    $('#seo-n').textContent = `Title ${t.length} characters · Description ${d.length} characters`;
+  };
+  ['#seo-title', '#seo-desc', '#seo-img'].forEach(s => $(s).addEventListener('input', upd)); upd();
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+  f.addEventListener('change', async () => { if (!f.files[0]) return; toast('Uploading…'); $('#seo-img').value = await uploadFile(f.files[0], 'site'); upd(); toast('Uploaded. Click Save SEO.'); });
+  $('#seo-up').addEventListener('click', () => f.click());
+  $('#seo-save').addEventListener('click', async () => {
+    const value = Object.assign({}, seo, { site_title: $('#seo-title').value.trim(), description: $('#seo-desc').value.trim(), keywords: $('#seo-kw').value.trim(), brand: $('#seo-brand').value.trim() || 'COVENKIN', ga_id: $('#seo-ga').value.trim(), share_image: $('#seo-img').value.trim() });
+    if (value.ga_id && !/^G-[A-Z0-9]+$/i.test(value.ga_id)) return toast('A GA4 ID looks like G-ABC123XYZ.', true);
+    await q(sb.from('site_settings').upsert({ key: 'seo', value, updated_at: new Date().toISOString() }), 'SEO saved. The store is updated.');
+    go('seo');
   });
 };
 })();

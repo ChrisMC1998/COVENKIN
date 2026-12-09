@@ -458,3 +458,33 @@ create policy "product images: admin delete" on storage.objects for delete to au
 drop policy if exists "product images: admin list" on storage.objects;
 create policy "product images: admin list" on storage.objects for select to authenticated
   using (bucket_id = 'product-images' and (select public.is_admin()));
+
+-- ---------------------------------------------------------------------
+-- Visitor analytics (Command Center > Performance / Marketing)
+-- The store inserts anonymous events; only admins can read them.
+-- ---------------------------------------------------------------------
+create table if not exists public.events (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  session_id text not null check (length(session_id) between 6 and 64),
+  type text not null check (type in ('page_view', 'product_view', 'add_to_cart', 'begin_checkout', 'purchase', 'search', 'signup', 'subscribe')),
+  page text check (length(page) <= 120),
+  product_id uuid,
+  label text check (length(label) <= 200),
+  value numeric(12,2),
+  referrer text check (length(referrer) <= 300),
+  utm_source text check (length(utm_source) <= 100),
+  utm_medium text check (length(utm_medium) <= 100),
+  utm_campaign text check (length(utm_campaign) <= 100),
+  device text check (device in ('mobile', 'tablet', 'desktop'))
+);
+create index if not exists events_created_idx on public.events (created_at desc);
+create index if not exists events_type_created_idx on public.events (type, created_at desc);
+alter table public.events enable row level security;
+drop policy if exists "events: anyone insert" on public.events;
+create policy "events: anyone insert" on public.events for insert to anon, authenticated with check (true);
+drop policy if exists "events: admin read" on public.events;
+create policy "events: admin read" on public.events for select to authenticated using ((select public.is_admin()));
+drop policy if exists "events: admin delete" on public.events;
+create policy "events: admin delete" on public.events for delete to authenticated using ((select public.is_admin()));
+-- analytics_summary(p_days): see migration "store_analytics_events" (applied to the live project).
