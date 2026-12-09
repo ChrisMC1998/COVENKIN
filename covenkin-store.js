@@ -33,6 +33,7 @@ const CK = window.CK = {
   sb, remote: false, products: [], byKey: {}, categories: [],
   settings: {
     store: { free_shipping_over: 999, shipping_fee: 99, cod_enabled: true, online_payments_enabled: false },
+    intro: { enabled: true, every_visit: true },
     popup: { enabled: true, code: 'WELCOME10' }
   },
   user: null, profile: null
@@ -1098,6 +1099,7 @@ document.addEventListener('click', async e => {
 // Site settings from the admin panel
 // ---------------------------------------------------------------------
 function applySettings() {
+  try { localStorage.setItem('ck_intro', JSON.stringify(CK.settings.intro || {})); } catch (e) {}
   const S = CK.settings;
   const h = S.hero;
   if (h) {
@@ -1373,6 +1375,58 @@ window.ckSpaceLogoC = spaceLogoC;
   let t = null;
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { const v = input.value.trim(); if (v.length >= 3) { try { CKT.track('search', { label: v.toLowerCase() }); } catch (e) {} } }, 1500); });
 })();
+// ---------------------------------------------------------------------
+// Browser Back / Forward between store pages, and shareable page links
+// (e.g. .../COVENKIN/#men-shirts opens the Men's Shirts page directly).
+// ---------------------------------------------------------------------
+const CKH = { popping: false };
+const pageFromHash = () => {
+  const h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
+  if (!h) return 'page-home';
+  const id = h.startsWith('page-') ? h : 'page-' + h;
+  return document.getElementById(id) && document.getElementById(id).classList.contains('page-container') ? id : null;
+};
+const hashFor = id => id === 'page-home' ? location.pathname + location.search : '#' + id.replace(/^page-/, '');
+if (typeof window.navigate === 'function' && !window.navigate.ckHistory) {
+  const prevNav = window.navigate;
+  window.navigate = function (id) {
+    const before = (document.querySelector('.page-container.active') || {}).id;
+    const r = prevNav.apply(this, arguments);
+    const now = (document.querySelector('.page-container.active') || {}).id;
+    if (!CKH.popping && now && now !== before) {
+      try { history.pushState({ ckPage: now }, '', hashFor(now)); } catch (e) {}
+    }
+    return r;
+  };
+  window.navigate.ckHistory = true;
+}
+window.addEventListener('popstate', e => {
+  const id = (e.state && e.state.ckPage) || pageFromHash() || 'page-home';
+  try { if (typeof window.closeAllOverlays === 'function') window.closeAllOverlays(); } catch (err) {}
+  const cur = (document.querySelector('.page-container.active') || {}).id;
+  if (id === cur || !document.getElementById(id)) return;
+  CKH.popping = true;
+  try { window.navigate(id); } finally { CKH.popping = false; }
+});
+function initHistory() {
+  // Open the page named in the link, if any (product and checkout pages need a product/cart first).
+  const target = pageFromHash();
+  const cur = (document.querySelector('.page-container.active') || {}).id || 'page-home';
+  let moved = false;
+  if (target && target !== cur && !/^page-(product|checkout)$/.test(target)) {
+    CKH.popping = true; try { window.navigate(target); moved = true; } finally { CKH.popping = false; }
+  }
+  const active = (document.querySelector('.page-container.active') || {}).id || 'page-home';
+  try {
+    if (moved && active !== 'page-home') {
+      // Put Home underneath, so Back from a shared link lands on the home page instead of leaving.
+      history.replaceState({ ckPage: 'page-home' }, '', hashFor('page-home'));
+      history.pushState({ ckPage: active }, '', hashFor(active));
+    } else history.replaceState({ ckPage: active }, '', hashFor(active));
+  } catch (e) {}
+  return moved;
+}
+
 async function boot() {
   spaceLogoC();
   readStaticCatalogue();
@@ -1392,7 +1446,8 @@ async function boot() {
     const saved = cartRows();
     if (saved.length) { clearCart(); localStorage.setItem(CART_KEY, JSON.stringify(saved)); restoreCart(); }
   }
-  try { CKT.page((document.querySelector('.page-container.active') || {}).id || 'page-home'); } catch (e) {}
+  const deepLinked = initHistory();
+  if (!deepLinked) { try { CKT.page((document.querySelector('.page-container.active') || {}).id || 'page-home'); } catch (e) {} }
   document.documentElement.classList.add('ck-ready');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
