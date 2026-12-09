@@ -1005,6 +1005,7 @@ views.subscribers = async function () {
 // SETTINGS
 // =====================================================================
 const SETTINGS_DEFAULTS = {
+  intro: { enabled: true, every_visit: true },
   store: { free_shipping_over: 999, shipping_fee: 99, cod_enabled: true, online_payments_enabled: false, low_stock_alert: 3 },
   hero: { subhead: 'MINIMAL. TIMELESS. UNISEX.', title: 'COVENKIN', tagline: 'CLOTHING FOR THOSE\nWHO MOVE DIFFERENT.', button_text: 'EXPLORE COLLECTION', video_url: 'hero.mp4', poster_url: 'Page1.png' },
   announcement: { enabled: false, text: 'FREE SHIPPING ON PREPAID ORDERS ABOVE ₹999' },
@@ -1044,6 +1045,7 @@ views.settings = async function () {
         ${cb('store', 'cod_enabled', 'Allow Cash on Delivery')}${cb('store', 'online_payments_enabled', 'Online payments (needs a Razorpay account to be connected)')}
         <h3 style="margin-top:1.4rem;">Announcement bar</h3>${cb('announcement', 'enabled', 'Show a bar at the top of the store')}${t('announcement', 'text', 'Text')}</div>
       <div class="panel"><h3>Contact details</h3>${t('contact', 'email', 'Email', 'email')}${t('contact', 'phone', 'Phone')}${t('contact', 'address', 'Studio address', 'textarea')}${t('contact', 'hours', 'Store hours', 'textarea')}</div>
+      <div class="panel"><h3>Intro animation</h3><p class="muted small" style="margin:-0.3rem 0 0.9rem;">The 3-second shimmering COVENKIN logo on silk that plays when the store opens. Visitors can tap to skip it.</p>${cb('intro', 'enabled', 'Play the intro')}${cb('intro', 'every_visit', 'Play it on every visit and refresh (untick to play once per browsing session)')}</div>
       <div class="panel"><h3>Social links</h3>${t('social', 'instagram', 'Instagram URL', 'url')}${t('social', 'threads', 'Threads URL', 'url')}${t('social', 'facebook', 'Facebook URL', 'url')}${t('social', 'youtube', 'YouTube URL', 'url')}
         <h3 style="margin-top:1.4rem;">Welcome pop-up</h3>${cb('popup', 'enabled', 'Show the welcome offer pop-up')}${t('popup', 'title', 'Title')}${t('popup', 'text', 'Text', 'textarea')}${t('popup', 'code', 'Discount code given after sign-up')}${t('popup', 'delay_seconds', 'Show after (seconds)', 'number')}</div>
       <div class="panel"><h3>SEO, marketing &amp; performance</h3>
