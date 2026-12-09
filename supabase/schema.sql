@@ -488,3 +488,75 @@ create policy "events: admin read" on public.events for select to authenticated 
 drop policy if exists "events: admin delete" on public.events;
 create policy "events: admin delete" on public.events for delete to authenticated using ((select public.is_admin()));
 -- analytics_summary(p_days): see migration "store_analytics_events" (applied to the live project).
+
+-- ---------------------------------------------------------------------------
+-- Command Center PIN lock (hashed with bcrypt; 5 wrong tries = 5 min lockout)
+-- ---------------------------------------------------------------------------
+create table if not exists public.admin_pins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  pin_hash text not null,
+  failed int not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.admin_pins enable row level security; -- no policies: only the functions below touch it
+
+create or replace function public.has_admin_pin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admin_pins where user_id = (select auth.uid()));
+$$;
+
+create or replace function public.set_admin_pin(p_new text, p_old text default null) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := (select auth.uid());
+  row public.admin_pins%rowtype;
+  recent boolean;
+begin
+  if uid is null or not public.is_admin() then raise exception 'Admins only'; end if;
+  if p_new !~ '^[0-9]{4,6}$' then raise exception 'The PIN must be 4 to 6 digits.'; end if;
+  select * into row from public.admin_pins where user_id = uid;
+  if found then
+    select coalesce(last_sign_in_at > now() - interval '10 minutes', false) into recent from auth.users where id = uid;
+    if not recent and (p_old is null or row.pin_hash <> extensions.crypt(p_old, row.pin_hash)) then
+      return jsonb_build_object('ok', false, 'message', 'Your current PIN is wrong.');
+    end if;
+  end if;
+  insert into public.admin_pins (user_id, pin_hash) values (uid, extensions.crypt(p_new, extensions.gen_salt('bf', 8)))
+  on conflict (user_id) do update set pin_hash = excluded.pin_hash, failed = 0, locked_until = null, updated_at = now();
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.verify_admin_pin(p_pin text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := (select auth.uid());
+  row public.admin_pins%rowtype;
+begin
+  if uid is null or not public.is_admin() then raise exception 'Admins only'; end if;
+  select * into row from public.admin_pins where user_id = uid for update;
+  if not found then return jsonb_build_object('ok', false, 'no_pin', true); end if;
+  if row.locked_until is not null and row.locked_until > now() then
+    return jsonb_build_object('ok', false, 'locked_seconds', ceil(extract(epoch from row.locked_until - now())));
+  end if;
+  if row.pin_hash = extensions.crypt(coalesce(p_pin, ''), row.pin_hash) then
+    update public.admin_pins set failed = 0, locked_until = null where user_id = uid;
+    return jsonb_build_object('ok', true);
+  end if;
+  update public.admin_pins set failed = row.failed + 1,
+    locked_until = case when row.failed + 1 >= 5 then now() + interval '5 minutes' else null end
+  where user_id = uid;
+  return jsonb_build_object('ok', false, 'tries_left', greatest(0, 4 - row.failed),
+    'locked_seconds', case when row.failed + 1 >= 5 then 300 else null end);
+end;
+$$;
+
+revoke all on function public.has_admin_pin(), public.set_admin_pin(text, text), public.verify_admin_pin(text) from public, anon;
+grant execute on function public.has_admin_pin(), public.set_admin_pin(text, text), public.verify_admin_pin(text) to authenticated;
+
+-- Live alerts in the Command Center for new orders and messages
+do $$ begin
+  begin alter publication supabase_realtime add table public.orders; exception when others then null; end;
+  begin alter publication supabase_realtime add table public.messages; exception when others then null; end;
+end $$;
