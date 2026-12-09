@@ -563,3 +563,28 @@ end $$;
 
 -- Category banner (the wide picture at the top of a category page). image_url is the card on the Categories page.
 alter table public.categories add column if not exists banner_url text;
+
+-- ---------------------------------------------------------------------------
+-- Order emails: each new order calls the order-email Edge Function (supabase/functions/order-email),
+-- which sends through Resend using the RESEND_API_KEY secret. Settings: site_settings key "email".
+-- ---------------------------------------------------------------------------
+create extension if not exists pg_net with schema extensions;
+alter table public.orders add column if not exists owner_emailed_at timestamptz, add column if not exists customer_emailed_at timestamptz;
+create or replace function public.notify_order_email() returns trigger
+language plpgsql security definer set search_path = '' as $fn$
+begin
+  perform net.http_post(
+    url := 'https://egzxbvzubvdejcfxmzev.supabase.co/functions/v1/order-email',
+    body := jsonb_build_object('order_id', new.id),
+    headers := '{"Content-Type": "application/json"}'::jsonb,
+    timeout_milliseconds := 10000
+  );
+  return new;
+exception when others then
+  return new; -- never block an order because of email
+end;
+$fn$;
+revoke all on function public.notify_order_email() from public, anon, authenticated;
+drop trigger if exists orders_email_after_insert on public.orders;
+create trigger orders_email_after_insert after insert on public.orders
+  for each row execute function public.notify_order_email();
