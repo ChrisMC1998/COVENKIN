@@ -1,8 +1,8 @@
 // COVENKIN Command Center service worker: makes the admin installable as an app.
 // Always goes to the network first (so you never see stale data) and keeps a
 // copy of the app shell for when you're briefly offline.
-const CACHE = 'ck-admin-v1';
-const SHELL = ['admin.html', 'config.js', 'assets/logo-mark.png', 'assets/favicon-192.png'];
+const CACHE = 'ck-admin-v2';
+const SHELL = ['admin.html', 'config.js', 'site-content.js', 'assets/logo-mark.png', 'assets/favicon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
