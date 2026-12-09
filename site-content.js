@@ -72,12 +72,54 @@
     ] },
     { page: "Couple's Combos", id: 'page-combos', note: 'Each combo category page banner is edited in Categories.', slots: [
       { id: 'combos.hero', type: 'image', label: 'All combos banner', sel: '#page-combos .hero', grad: 'linear-gradient(to right, #080808 10%, transparent)', def: '', wide: true }
+    ] },
+    { page: 'Footers & info bars', id: 'store-wide', note: 'Shown on many pages at once. Free-shipping amount is set in Site Settings.', slots: [
+      { id: 'home.foot.title', type: 'text', label: 'Home footer: left title', sel: '#page-home footer .footer-left .footer-block h4', def: 'JOIN THE MOVEMENT' },
+      { id: 'home.foot.text', type: 'text', label: 'Home footer: left text', sel: '#page-home footer .footer-left .footer-block p', def: 'Worn by 1,000+ trendsetters.' },
+      { id: 'home.foot.r1.title', type: 'text', label: 'Home footer: right title 1', sel: '#page-home footer .footer-right .footer-block:nth-child(1) h4', def: 'FREE SHIPPING' },
+      { id: 'home.foot.r1.text', type: 'text', label: 'Home footer: right text 1', sel: '#page-home footer .footer-right .footer-block:nth-child(1) p', def: 'On all prepaid orders.' },
+      { id: 'home.foot.r2.title', type: 'text', label: 'Home footer: right title 2', sel: '#page-home footer .footer-right .footer-block:nth-child(2) h4', def: 'EASY RETURNS' },
+      { id: 'home.foot.r2.text', type: 'text', label: 'Home footer: right text 2', sel: '#page-home footer .footer-right .footer-block:nth-child(2) p', def: 'Hassle-free returns within 7 days.' },
+      { id: 'shop.foot.text', type: 'text', label: 'Shop footer line', sel: '#page-shop footer > div:nth-child(2)', def: 'Designed for those who move different.' },
+      { id: 'bar.1.title', type: 'text', label: 'Category pages info bar: title 1', sel: '.page-container:not(#page-intimate) .features-bar .feature-item:nth-child(1) h4', def: 'FREE SHIPPING' },
+      { id: 'bar.1.text', type: 'text', label: 'Category pages info bar: text 1', sel: '.page-container:not(#page-intimate) .features-bar .feature-item:nth-child(1) p', def: 'On all prepaid orders above ₹999.' },
+      { id: 'bar.2.title', type: 'text', label: 'Category pages info bar: title 2', sel: '.page-container:not(#page-intimate) .features-bar .feature-item:nth-child(2) h4', def: 'EASY RETURNS' },
+      { id: 'bar.2.text', type: 'text', label: 'Category pages info bar: text 2', sel: '.page-container:not(#page-intimate) .features-bar .feature-item:nth-child(2) p', def: 'Hassle-free returns within 7 days.' },
+      { id: 'bar.3.title', type: 'text', label: 'Category pages info bar: title 3', sel: '.page-container:not(#page-intimate) .features-bar .feature-item:nth-child(3) h4', def: 'PREMIUM QUALITY' },
+      { id: 'bar.3.text', type: 'text', label: 'Category pages info bar: text 3', sel: '.page-container:not(#page-intimate) .features-bar .feature-item:nth-child(3) p', def: 'Carefully selected fabrics. Built to last.' }
+    ] },
+    { page: 'Terms & Conditions', id: 'page-terms', note: 'Write "## " before a heading and "- " before a list item. Leave a blank line between paragraphs. The contact block at the end always shows your current email and Instagram.', slots: [
+      { id: 'terms.date', type: 'multi', label: 'Last updated', sel: '#page-terms .terms-date', def: 'LAST UPDATED\nMAY 2026' },
+      { id: 'terms.body', type: 'doc', label: 'Terms text', sel: '#page-terms .terms-wrapper', legal: 'terms', def: '' }
+    ] },
+    { page: 'Privacy Policy', id: 'page-privacy', note: 'Same format as the Terms: "## " for headings, "- " for list items, blank lines between paragraphs.', slots: [
+      { id: 'privacy.date', type: 'multi', label: 'Last updated', sel: '#page-privacy .terms-date', def: 'LAST UPDATED\nMAY 2026' },
+      { id: 'privacy.body', type: 'doc', label: 'Privacy policy text', sel: '#page-privacy .terms-wrapper', legal: 'privacy', def: '' }
     ] }
   ];
+  if (window.CK_LEGAL_DEFAULTS) window.CK_PAGE_SLOTS.forEach(g => g.slots.forEach(sl => { if (sl.legal) sl.def = window.CK_LEGAL_DEFAULTS[sl.legal] || ''; }));
   window.CK_INT_GRAD = INT_GRAD;
 
   const cssUrl = u => `url('${String(u).replace(/['\\]/g, c => encodeURIComponent(c))}')`;
   const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // "## Heading", "- list item", blank line = new paragraph. Everything is escaped (no HTML allowed).
+  window.ckRenderDoc = function (text) {
+    const out = []; let sec = null, para = [], list = [];
+    const flushP = () => { if (para.length) { sec.push('<p>' + para.map(escHtml).join('<br>') + '</p>'); para = []; } };
+    const flushL = () => { if (list.length) { sec.push('<ul>' + list.map(li => '<li>' + escHtml(li) + '</li>').join('') + '</ul>'); list = []; } };
+    const flushS = () => { if (sec) { flushP(); flushL(); out.push('<div class="terms-section">' + sec.join('') + '</div>'); } sec = null; };
+    String(text).replace(/\r/g, '').split('\n').forEach(raw => {
+      const line = raw.trim();
+      if (/^##\s*/.test(line)) { flushS(); sec = ['<h2>' + escHtml(line.replace(/^##\s*/, '')) + '</h2>']; return; }
+      if (!sec) sec = [];
+      if (!line) { flushP(); flushL(); return; }
+      if (/^[-•]\s+/.test(line)) { flushP(); list.push(line.replace(/^[-•]\s+/, '')); return; }
+      flushL(); para.push(line);
+    });
+    flushS();
+    return out.join('');
+  };
 
   // Apply saved values to a document (the live store, or a preview).
   window.ckApplyPageContent = function (values, doc) {
@@ -86,7 +128,13 @@
       const v = values[s.id];
       if (v == null || String(v).trim() === '') return;
       doc.querySelectorAll(s.sel).forEach(el => {
-        if (s.type === 'image') {
+        if (s.type === 'doc') {
+          const secs = [...el.querySelectorAll(':scope > .terms-section')];
+          const contact = secs.find(x => /^\s*CONTACT/i.test((x.querySelector('h2') || {}).textContent || ''));
+          secs.forEach(x => { if (x !== contact) x.remove(); });
+          const tmp = doc.createElement('div'); tmp.innerHTML = window.ckRenderDoc(v);
+          [...tmp.children].forEach(n => contact ? el.insertBefore(n, contact) : el.appendChild(n));
+        } else if (s.type === 'image') {
           el.style.setProperty('background-image', (s.grad ? s.grad + ', ' : '') + cssUrl(v), 'important');
         } else if (s.type === 'heading') {
           el.innerHTML = String(v).split('\n').map(line => line.trim().split(/\s+/).filter(Boolean).map(w => `<span class="t-word">${escHtml(w)}</span>`).join(' ')).join('<br>');

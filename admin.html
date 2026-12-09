@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script src="legal-defaults.js"></script>
 <script src="site-content.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -142,6 +143,7 @@ tr.clickable { cursor: pointer; } tr.clickable:hover td { background: #0f0f0f; }
 .pg-url { width: 100%; font-size: 0.72rem !important; }
 .pg-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.5rem 1.2rem; }
 .pg-links a { cursor: pointer; color: var(--muted); font-size: 0.82rem; } .pg-links a:hover { color: var(--text); }
+.pg-doc { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem !important; line-height: 1.55; }
 .pg-jump { margin-bottom: 1rem; } .pg-jump .chip { cursor: pointer; }
 
 .upload-tile { width: 92px; height: 115px; border: 1px dashed var(--line-2); display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 0.7rem; cursor: pointer; padding: 0.4rem; }
@@ -1101,6 +1103,7 @@ views.pages = async function () {
   };
   const textField = s => {
     const v = vals[s.id], long = s.type !== 'text' || v.length > 60;
+    if (s.type === 'doc') return `<div class="field"><label class="f">${esc(s.label)}</label><textarea class="pg-doc" data-txt="${s.id}" rows="22">${esc(v)}</textarea></div>`;
     return `<div class="field"><label class="f">${esc(s.label)}${s.type === 'heading' ? ' <span class="muted small">(press Enter for a new line)</span>' : ''}</label>${long
       ? `<textarea data-txt="${s.id}" rows="${Math.min(5, Math.max(2, Math.ceil(v.length / 70) + (v.split('\n').length - 1)))}">${esc(v)}</textarea>`
       : `<input type="text" data-txt="${s.id}" value="${esc(v)}">`}</div>`;
