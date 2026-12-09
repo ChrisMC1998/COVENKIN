@@ -588,3 +588,5 @@ revoke all on function public.notify_order_email() from public, anon, authentica
 drop trigger if exists orders_email_after_insert on public.orders;
 create trigger orders_email_after_insert after insert on public.orders
   for each row execute function public.notify_order_email();
+
+-- ===== Audit log, blocklist, developer health, visitor locations (PR 13) — see supabase/audit.sql =====

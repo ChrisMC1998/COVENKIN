@@ -34,6 +34,7 @@ const CK = window.CK = {
   settings: {
     store: { free_shipping_over: 999, shipping_fee: 99, cod_enabled: true, online_payments_enabled: false },
     intro: { enabled: true, every_visit: true },
+    location: { ask: 'first_visit' },
     popup: { enabled: true, code: 'WELCOME10' }
   },
   user: null, profile: null
@@ -1238,6 +1239,7 @@ const CKT = (() => {
     if (!sb || isBot || location.protocol === 'file:') return;
     const row = Object.assign({ session_id: sid, type, referrer: ref || null, device,
       utm_source: (utm.utm_source || '').slice(0, 100) || null, utm_medium: (utm.utm_medium || '').slice(0, 100) || null, utm_campaign: (utm.utm_campaign || '').slice(0, 100) || null }, extra || {});
+    try { const g = JSON.parse(localStorage.getItem('ck_geo') || 'null'); if (g) { row.city = g.city || null; row.region = g.region || null; row.country = g.country || null; } } catch (e) {}
     if (row.label) row.label = String(row.label).slice(0, 200);
     if (row.page) row.page = String(row.page).slice(0, 120);
     sb.from('events').insert(row).then(() => {}, () => {});
@@ -1246,6 +1248,77 @@ const CKT = (() => {
   return { track, page };
 })();
 window.ckTrack = CKT.track;
+
+// ---------------------------------------------------------------------
+// Location: a COVENKIN-styled request, then the browser's own permission prompt.
+// Only the city / state / country is kept (never exact coordinates). It is used to
+// pre-fill checkout and to show the owner which cities visitors come from.
+// When to ask is set in Command Center > Site Settings > Visitor location.
+// ---------------------------------------------------------------------
+const CKGeo = (() => {
+  const KEY = 'ck_geo', DECIDED = 'ck_geo_decided';
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+  async function locate() {
+    if (!('geolocation' in navigator)) return null;
+    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 3600e3 })).catch(() => null);
+    localStorage.setItem(DECIDED, '1');
+    if (!pos) return null;
+    const { latitude, longitude } = pos.coords;
+    let g = { city: null, region: null, country: null, pin: null };
+    try {
+      const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude.toFixed(3)}&longitude=${longitude.toFixed(3)}&localityLanguage=en`);
+      const j = await r.json();
+      g = { city: (j.city || j.locality || '').slice(0, 80) || null, region: (j.principalSubdivision || '').slice(0, 80) || null, country: (j.countryName || '').slice(0, 80) || null, pin: (j.postcode || '').slice(0, 12) || null };
+    } catch (e) {}
+    localStorage.setItem(KEY, JSON.stringify(g));
+    fillCheckout();
+    return g;
+  }
+  function fillCheckout() {
+    const g = get(); if (!g) return;
+    const page = document.getElementById('page-checkout'); if (!page) return;
+    const set = (ph, v) => { const el = page.querySelector(`input[placeholder="${ph}"]`); if (el && v && !el.value) el.value = v; };
+    set('City', g.city); set('State', g.region); set('PIN Code', g.pin);
+  }
+  function banner(reason) {
+    if (document.getElementById('ck-geo')) return;
+    const el = document.createElement('div');
+    el.id = 'ck-geo';
+    el.innerHTML = `<div class="ck-geo-in">
+        <img src="assets/logo-mark.png" alt="" class="ck-geo-mark">
+        <div class="ck-geo-txt"><b>Allow your location?</b><span>${reason}</span></div>
+        <div class="ck-geo-btns"><button type="button" class="ck-geo-no">Not now</button><button type="button" class="ck-geo-yes">Allow</button></div>
+      </div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    const close = () => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); };
+    el.querySelector('.ck-geo-no').onclick = () => { localStorage.setItem(DECIDED, '1'); close(); };
+    el.querySelector('.ck-geo-yes').onclick = () => { close(); locate(); };
+  }
+  function shouldAsk() {
+    if (get() || localStorage.getItem(DECIDED)) return false;
+    if (!('geolocation' in navigator) || location.protocol === 'file:' && !/[?&]geo=1/.test(location.search)) return false;
+    if (navigator.webdriver && !/[?&]geo=1/.test(location.search)) return false;
+    return true;
+  }
+  function mode() { return ((CK.settings && CK.settings.location) || {}).ask || 'first_visit'; }
+  function init() {
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted' && !get()) locate(); }).catch(() => {});
+    }
+    if (mode() === 'first_visit' && shouldAsk()) {
+      const wait = () => document.documentElement.classList.contains('ck-intro-on') ? setTimeout(wait, 500) : setTimeout(() => banner('We use it to show delivery to your area and fill in your address faster. We only keep your city.'), 1800);
+      wait();
+    }
+  }
+  function onCheckout() {
+    fillCheckout();
+    if (mode() !== 'never' && shouldAsk()) banner('We can fill in your city, state and PIN code for you.');
+  }
+  return { get, init, onCheckout, locate };
+})();
+window.ckGeo = CKGeo;
+
 
 // ---------------------------------------------------------------------
 // SEO: titles, descriptions, share image, structured data and analytics,
@@ -1387,6 +1460,11 @@ const pageFromHash = () => {
   return document.getElementById(id) && document.getElementById(id).classList.contains('page-container') ? id : null;
 };
 const hashFor = id => id === 'page-home' ? location.pathname + location.search : '#' + id.replace(/^page-/, '');
+if (typeof window.navigate === 'function' && !window.navigate.ckGeo) {
+  const prevGeoNav = window.navigate;
+  window.navigate = function (id) { const r = prevGeoNav.apply(this, arguments); if (id === 'page-checkout') { try { CKGeo.onCheckout(); } catch (e) {} } return r; };
+  window.navigate.ckGeo = true;
+}
 if (typeof window.navigate === 'function' && !window.navigate.ckHistory) {
   const prevNav = window.navigate;
   window.navigate = function (id) {
@@ -1446,6 +1524,7 @@ async function boot() {
     const saved = cartRows();
     if (saved.length) { clearCart(); localStorage.setItem(CART_KEY, JSON.stringify(saved)); restoreCart(); }
   }
+  try { CKGeo.init(); } catch (e) {}
   const deepLinked = initHistory();
   if (!deepLinked) { try { CKT.page((document.querySelector('.page-container.active') || {}).id || 'page-home'); } catch (e) {} }
   document.documentElement.classList.add('ck-ready');
