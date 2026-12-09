@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://chrismc1998.github.io/COVENKIN/sitemap.xml

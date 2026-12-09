@@ -1,0 +1,16 @@
+{
+  "id": "./admin.html",
+  "name": "COVENKIN Command Center",
+  "short_name": "Command Center",
+  "description": "Run the COVENKIN store: products, orders, discounts, customers and settings.",
+  "start_url": "./admin.html",
+  "scope": "./admin",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    { "src": "assets/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
